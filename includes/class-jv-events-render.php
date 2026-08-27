@@ -162,35 +162,36 @@ class JV_Events_Render {
 			$map = self::category_map( $locale );
 			if ( ! empty( $map ) ) {
 				$chosen = array_map( 'strval', $selected['categories'] );
-				$html  .= '<label class="jv-events__filter"><span>' . esc_html__( 'Categories', 'my-plugin' ) . '</span>';
-				$html  .= '<select name="jv_cat[]" multiple size="4">';
+				$html  .= '<fieldset class="jv-events__filter-group"><legend>' . esc_html__( 'Categories', 'my-plugin' ) . '</legend>';
+				$html  .= '<div class="jv-events__chips">';
 				foreach ( $map as $id => $title ) {
-					$is_sel = in_array( (string) $id, $chosen, true ) ? ' selected' : '';
-					$html  .= '<option value="' . esc_attr( $id ) . '"' . $is_sel . '>' . esc_html( $title ) . '</option>';
+					$checked = in_array( (string) $id, $chosen, true ) ? ' checked' : '';
+					$html   .= '<label class="jv-events__chip"><input type="checkbox" name="jv_cat[]" value="' . esc_attr( $id ) . '"' . $checked . ' /><span>' . esc_html( $title ) . '</span></label>';
 				}
-				$html .= '</select></label>';
+				$html .= '</div></fieldset>';
 			}
 		}
 
 		if ( in_array( 'date', $user_filters, true ) ) {
-			$html .= '<label class="jv-events__filter"><span>' . esc_html__( 'Date', 'my-plugin' ) . '</span>';
-			$html .= '<select name="jv_date">';
+			$html .= '<div class="jv-events__filter"><label for="jv-events-date">' . esc_html__( 'Date', 'my-plugin' ) . '</label>';
+			$html .= '<select id="jv-events-date" name="jv_date">';
 			foreach ( self::date_options() as $value => $label ) {
 				$is_sel = ( $selected['date'] === $value ) ? ' selected' : '';
 				$html  .= '<option value="' . esc_attr( $value ) . '"' . $is_sel . '>' . esc_html( $label ) . '</option>';
 			}
-			$html .= '</select></label>';
+			$html .= '</select></div>';
 		}
 
 		if ( in_array( 'free', $user_filters, true ) ) {
 			$checked = $selected['free'] ? ' checked' : '';
-			$html   .= '<label class="jv-events__filter jv-events__filter--check"><input type="checkbox" name="jv_free" value="1"' . $checked . ' /> '
-				. esc_html__( 'Free only', 'my-plugin' ) . '</label>';
+			$html   .= '<label class="jv-events__chip jv-events__chip--standalone"><input type="checkbox" name="jv_free" value="1"' . $checked . ' /><span>'
+				. esc_html__( 'Free only', 'my-plugin' ) . '</span></label>';
 		}
 
+		$html .= '<div class="jv-events__filter-actions">';
 		$html .= '<button type="submit" class="jv-events__filter-submit">' . esc_html__( 'Filter', 'my-plugin' ) . '</button>';
 		$html .= '<a class="jv-events__filter-reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Reset', 'my-plugin' ) . '</a>';
-		$html .= '</form>';
+		$html .= '</div></form>';
 
 		return $html;
 	}
