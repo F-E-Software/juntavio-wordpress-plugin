@@ -117,6 +117,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		excerptLength,
 		showImage,
 		columns,
+		enableDetail,
 	} = attributes;
 
 	const blockProps = useBlockProps();
@@ -188,6 +189,12 @@ export default function Edit( { attributes, setAttributes } ) {
 						label={ __( 'Show images', 'my-plugin' ) }
 						checked={ showImage }
 						onChange={ ( value ) => setAttributes( { showImage: value } ) }
+					/>
+					<ToggleControl
+						label={ __( 'Link cards to detail view', 'my-plugin' ) }
+						help={ __( 'Clicking a card opens the full event (needs the events:detail API scope).', 'my-plugin' ) }
+						checked={ enableDetail }
+						onChange={ ( value ) => setAttributes( { enableDetail: value } ) }
 					/>
 					<RangeControl
 						label={ __( 'Excerpt length (0 = off)', 'my-plugin' ) }

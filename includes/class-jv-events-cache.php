@@ -68,6 +68,27 @@ class JV_Events_Cache {
 	}
 
 	/**
+	 * Returns a single event by id, from cache when possible.
+	 *
+	 * @param string $id     Event id.
+	 * @param string $locale Locale for translations.
+	 * @return array<string,mixed>|WP_Error Decoded body, or WP_Error.
+	 */
+	public static function get_event( $id, $locale = 'en' ) {
+		return self::remember(
+			'event',
+			array(
+				'id'     => (string) $id,
+				'locale' => $locale,
+			),
+			(int) JV_Events_Settings::get( 'cache_ttl' ),
+			static function ( $client, $p ) {
+				return $client->get_event( $p['id'], isset( $p['locale'] ) ? $p['locale'] : 'en' );
+			}
+		);
+	}
+
+	/**
 	 * Invalidates every cached response by bumping the version salt.
 	 *
 	 * @return void

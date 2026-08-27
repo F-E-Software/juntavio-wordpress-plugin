@@ -65,6 +65,10 @@ return array(
 			'columns' => array(
 				'type' => 'number',
 				'default' => 3
+			),
+			'enableDetail' => array(
+				'type' => 'boolean',
+				'default' => true
 			)
 		),
 		'textdomain' => 'my-plugin',

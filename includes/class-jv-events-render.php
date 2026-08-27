@@ -41,6 +41,17 @@ class JV_Events_Render {
 			);
 		}
 
+		// When detail links are enabled and one was clicked, this same surface
+		// renders the single event instead of the listing.
+		$enable_detail = ! isset( $args['enable_detail'] ) || ! empty( $args['enable_detail'] );
+		if ( $enable_detail ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display selector, no state change.
+			$requested = isset( $_GET['jv_event'] ) ? sanitize_text_field( wp_unslash( $_GET['jv_event'] ) ) : '';
+			if ( '' !== $requested ) {
+				return self::detail_html( $requested, $args );
+			}
+		}
+
 		$params = self::build_params( $args );
 		$data   = JV_Events_Cache::get_events( $params );
 
@@ -64,7 +75,7 @@ class JV_Events_Render {
 		$cards = '';
 		foreach ( $events as $event ) {
 			if ( is_array( $event ) ) {
-				$cards .= self::card( $event, $args, $category_map );
+				$cards .= self::card( $event, $args, $category_map, $enable_detail );
 			}
 		}
 
@@ -141,8 +152,7 @@ class JV_Events_Render {
 
 		$params['sort'] = ( isset( $args['sort'] ) && 'newest' === $args['sort'] ) ? 'newest' : 'date';
 
-		$locale           = ! empty( $args['locale'] ) ? (string) $args['locale'] : (string) JV_Events_Settings::get( 'locale' );
-		$params['locale'] = preg_replace( '/[^a-zA-Z_-]/', '', $locale );
+		$params['locale'] = self::resolve_locale( $args );
 
 		$excerpt = isset( $args['excerpt'] ) ? (int) $args['excerpt'] : 0;
 		if ( $excerpt > 0 ) {
@@ -155,12 +165,13 @@ class JV_Events_Render {
 	/**
 	 * Renders a single event card.
 	 *
-	 * @param array<string,mixed> $event        An event from the API.
-	 * @param array<string,mixed> $args         Display arguments.
-	 * @param array<int,string>   $category_map Category id => title lookup.
+	 * @param array<string,mixed> $event         An event from the API.
+	 * @param array<string,mixed> $args          Display arguments.
+	 * @param array<int,string>   $category_map  Category id => title lookup.
+	 * @param bool                $enable_detail Whether the card links to its detail view.
 	 * @return string
 	 */
-	private static function card( array $event, array $args, array $category_map = array() ) {
+	private static function card( array $event, array $args, array $category_map = array(), $enable_detail = false ) {
 		$title       = isset( $event['title'] ) ? (string) $event['title'] : '';
 		$location    = isset( $event['location'] ) ? (string) $event['location'] : '';
 		$image       = isset( $event['image'] ) ? (string) $event['image'] : '';
@@ -170,8 +181,15 @@ class JV_Events_Render {
 		$when        = self::format_when( $event );
 		$category_id = isset( $event['categoryId'] ) ? (int) $event['categoryId'] : 0;
 		$category    = ( $category_id && isset( $category_map[ $category_id ] ) ) ? $category_map[ $category_id ] : '';
+		$event_id    = isset( $event['id'] ) ? (string) $event['id'] : '';
+		$linkable    = $enable_detail && '' !== $event_id;
 
-		$html = '<article class="jv-events__card">';
+		if ( $linkable ) {
+			$href = add_query_arg( 'jv_event', $event_id );
+			$html = '<a class="jv-events__card jv-events__card--link" href="' . esc_url( $href ) . '">';
+		} else {
+			$html = '<article class="jv-events__card">';
+		}
 
 		if ( $show_image && '' !== $image ) {
 			$html .= sprintf(
@@ -210,7 +228,7 @@ class JV_Events_Render {
 			$html .= '<p class="jv-events__excerpt">' . esc_html( $excerpt ) . '</p>';
 		}
 
-		$html .= '</div></article>';
+		$html .= '</div>' . ( $linkable ? '</a>' : '</article>' );
 
 		return $html;
 	}
@@ -245,5 +263,196 @@ class JV_Events_Render {
 			return '<p class="jv-events__notice">' . esc_html( $message ) . '</p>';
 		}
 		return '';
+	}
+
+	/**
+	 * Resolves the effective locale: the block/shortcode override, else the setting.
+	 *
+	 * @param array<string,mixed> $args Display arguments.
+	 * @return string
+	 */
+	private static function resolve_locale( array $args ) {
+		$locale = ! empty( $args['locale'] ) ? (string) $args['locale'] : (string) JV_Events_Settings::get( 'locale' );
+		$locale = preg_replace( '/[^a-zA-Z_-]/', '', $locale );
+		return '' !== $locale ? $locale : 'en';
+	}
+
+	/**
+	 * Renders the single-event detail view for a requested id.
+	 *
+	 * @param string              $id   Event id from the `jv_event` query var.
+	 * @param array<string,mixed> $args Display arguments.
+	 * @return string
+	 */
+	private static function detail_html( $id, array $args ) {
+		$locale = self::resolve_locale( $args );
+		$data   = JV_Events_Cache::get_event( $id, $locale );
+		$back   = self::back_link();
+
+		if ( is_wp_error( $data ) ) {
+			$error_data = $data->get_error_data();
+			$status     = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 0;
+			if ( 404 === $status ) {
+				return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'my-plugin' ) . '</p>';
+			}
+			return $back . self::admin_notice(
+				sprintf(
+					/* translators: %s: error message from the API. */
+					__( 'Juntavio Events could not load this event: %s', 'my-plugin' ),
+					$data->get_error_message()
+				)
+			);
+		}
+
+		$event = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
+		if ( empty( $event ) ) {
+			return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'my-plugin' ) . '</p>';
+		}
+
+		$category_map = self::category_map( $locale );
+		return $back . self::detail_card( $event, $args, $category_map );
+	}
+
+	/**
+	 * Builds the "back to events" link (the current URL without `jv_event`).
+	 *
+	 * @return string
+	 */
+	private static function back_link() {
+		return '<p class="jv-events__back"><a href="' . esc_url( remove_query_arg( 'jv_event' ) ) . '">'
+			. esc_html__( '← Back to events', 'my-plugin' ) . '</a></p>';
+	}
+
+	/**
+	 * Renders the full detail card for a single event.
+	 *
+	 * @param array<string,mixed> $event        The event from the detail endpoint.
+	 * @param array<string,mixed> $args         Display arguments.
+	 * @param array<int,string>   $category_map Category id => title lookup.
+	 * @return string
+	 */
+	private static function detail_card( array $event, array $args, array $category_map = array() ) {
+		$title       = isset( $event['title'] ) ? (string) $event['title'] : '';
+		$image       = isset( $event['image'] ) ? (string) $event['image'] : '';
+		$location    = isset( $event['location'] ) ? (string) $event['location'] : '';
+		$address     = isset( $event['address'] ) ? (string) $event['address'] : '';
+		$is_free     = ! empty( $event['isFree'] );
+		$external    = isset( $event['externalLink'] ) ? (string) $event['externalLink'] : '';
+		$lat         = isset( $event['lat'] ) ? $event['lat'] : null;
+		$lng         = isset( $event['lng'] ) ? $event['lng'] : null;
+		$desc_html   = isset( $event['descriptionHtml'] ) ? (string) $event['descriptionHtml'] : '';
+		$show_image  = ! isset( $args['show_image'] ) || ! empty( $args['show_image'] );
+		$when        = self::format_when( $event );
+		$category_id = isset( $event['categoryId'] ) ? (int) $event['categoryId'] : 0;
+		$category    = ( $category_id && isset( $category_map[ $category_id ] ) ) ? $category_map[ $category_id ] : '';
+
+		$html = '<article class="jv-events__detail">';
+
+		if ( $show_image && '' !== $image ) {
+			$html .= sprintf(
+				'<div class="jv-events__detail-media"><img src="%1$s" alt="%2$s" /></div>',
+				esc_url( $image ),
+				esc_attr( $title )
+			);
+		}
+
+		$html .= '<div class="jv-events__detail-body">';
+
+		$pills = array();
+		if ( '' !== $category ) {
+			$pills[] = '<span class="jv-events__category">' . esc_html( $category ) . '</span>';
+		}
+		if ( $is_free ) {
+			$pills[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'my-plugin' ) . '</span>';
+		}
+		if ( ! empty( $pills ) ) {
+			$html .= '<p class="jv-events__meta">' . implode( ' ', $pills ) . '</p>';
+		}
+
+		if ( '' !== $when ) {
+			$html .= '<p class="jv-events__date">' . esc_html( $when ) . '</p>';
+		}
+
+		if ( '' !== $title ) {
+			$html .= '<h2 class="jv-events__title">' . esc_html( $title ) . '</h2>';
+		}
+
+		$location_line = trim( $location . ( '' !== $location && '' !== $address ? ', ' : '' ) . $address );
+		if ( '' !== $location_line ) {
+			$html .= '<p class="jv-events__location">' . esc_html( $location_line );
+			if ( is_numeric( $lat ) && is_numeric( $lng ) ) {
+				$map_url = add_query_arg(
+					array(
+						'mlat' => $lat,
+						'mlon' => $lng,
+					),
+					'https://www.openstreetmap.org/'
+				);
+				$html   .= ' <a class="jv-events__map" href="' . esc_url( $map_url ) . '" target="_blank" rel="noopener noreferrer">'
+					. esc_html__( 'View map', 'my-plugin' ) . '</a>';
+			}
+			$html .= '</p>';
+		}
+
+		if ( '' !== $desc_html ) {
+			$html .= '<div class="jv-events__description">'
+				. wp_kses( $desc_html, self::allowed_description_html(), array( 'http', 'https', 'mailto', 'tel' ) )
+				. '</div>';
+		}
+
+		if ( '' !== $external ) {
+			$html .= '<p><a class="jv-events__external" href="' . esc_url( $external ) . '" target="_blank" rel="noopener noreferrer">'
+				. esc_html__( 'Visit event page', 'my-plugin' ) . '</a></p>';
+		}
+
+		$html .= '</div></article>';
+
+		return $html;
+	}
+
+	/**
+	 * The tag allowlist for a rendered event description.
+	 *
+	 * Mirrors the elements the API documents `descriptionHtml` can contain. The
+	 * API already sanitizes; this is defense in depth for embedded third-party
+	 * HTML, as the docs recommend.
+	 *
+	 * @return array<string,array<string,bool>>
+	 */
+	private static function allowed_description_html() {
+		$allowed = array();
+		$tags    = array(
+			'p',
+			'h1',
+			'h2',
+			'h3',
+			'h4',
+			'h5',
+			'h6',
+			'strong',
+			'em',
+			's',
+			'u',
+			'sub',
+			'sup',
+			'code',
+			'pre',
+			'blockquote',
+			'ul',
+			'ol',
+			'li',
+			'hr',
+			'br',
+		);
+		foreach ( $tags as $tag ) {
+			$allowed[ $tag ] = array();
+		}
+		$allowed['a'] = array(
+			'href'   => true,
+			'title'  => true,
+			'target' => true,
+			'rel'    => true,
+		);
+		return $allowed;
 	}
 }

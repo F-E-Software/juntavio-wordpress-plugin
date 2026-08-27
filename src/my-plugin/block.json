@@ -23,7 +23,8 @@
 		"locale": { "type": "string", "default": "" },
 		"excerptLength": { "type": "number", "default": 0 },
 		"showImage": { "type": "boolean", "default": true },
-		"columns": { "type": "number", "default": 3 }
+		"columns": { "type": "number", "default": 3 },
+		"enableDetail": { "type": "boolean", "default": true }
 	},
 	"textdomain": "my-plugin",
 	"editorScript": "file:./index.js",

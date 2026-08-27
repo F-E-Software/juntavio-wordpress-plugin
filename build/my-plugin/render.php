@@ -27,6 +27,7 @@ $jv_args = array(
 	'excerpt'    => isset( $attributes['excerptLength'] ) ? (int) $attributes['excerptLength'] : 0,
 	'show_image' => ! isset( $attributes['showImage'] ) || ! empty( $attributes['showImage'] ),
 	'columns'    => $jv_columns,
+	'enable_detail' => ! isset( $attributes['enableDetail'] ) || ! empty( $attributes['enableDetail'] ),
 );
 
 $jv_inner   = JV_Events_Render::cards_html( $jv_args );

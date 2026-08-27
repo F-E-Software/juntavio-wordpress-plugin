@@ -60,6 +60,10 @@
     "columns": {
       "type": "number",
       "default": 3
+    },
+    "enableDetail": {
+      "type": "boolean",
+      "default": true
     }
   },
   "textdomain": "my-plugin",

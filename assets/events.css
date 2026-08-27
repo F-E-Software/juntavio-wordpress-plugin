@@ -20,6 +20,11 @@
 	}
 }
 
+/* In detail mode the wrapper holds a back link + one detail card, not a grid. */
+.jv-events:has(.jv-events__back) {
+	display: block;
+}
+
 .jv-events__card {
 	display: flex;
 	flex-direction: column;
@@ -27,6 +32,17 @@
 	border: 1px solid rgba(0, 0, 0, 0.1);
 	border-radius: 0.5rem;
 	background: #fff;
+}
+
+.jv-events__card--link {
+	text-decoration: none;
+	color: inherit;
+	transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.jv-events__card--link:hover {
+	transform: translateY(-2px);
+	box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12);
 }
 
 .jv-events__media {
@@ -99,6 +115,69 @@
 	font-size: 0.9375rem;
 	line-height: 1.45;
 	opacity: 0.9;
+}
+
+/* Single-event detail view. */
+.jv-events__back {
+	margin: 0 0 1rem;
+	font-size: 0.9375rem;
+}
+
+.jv-events__detail {
+	max-width: 48rem;
+	margin: 0 auto;
+	border: 1px solid rgba(0, 0, 0, 0.1);
+	border-radius: 0.5rem;
+	overflow: hidden;
+	background: #fff;
+}
+
+.jv-events__detail-media {
+	max-height: 26rem;
+	overflow: hidden;
+	background: rgba(0, 0, 0, 0.05);
+}
+
+.jv-events__detail-media img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+}
+
+.jv-events__detail-body {
+	display: flex;
+	flex-direction: column;
+	gap: 0.6rem;
+	padding: 1.5rem;
+}
+
+.jv-events__detail .jv-events__title {
+	font-size: 1.6rem;
+}
+
+.jv-events__description {
+	line-height: 1.6;
+}
+
+.jv-events__description > :first-child {
+	margin-top: 0;
+}
+
+.jv-events__external {
+	display: inline-block;
+	margin-top: 0.5rem;
+	padding: 0.5rem 1rem;
+	border-radius: 0.375rem;
+	background: #1a1a1a;
+	color: #fff;
+	text-decoration: none;
+	font-weight: 600;
+}
+
+.jv-events__map {
+	margin-left: 0.4rem;
+	font-size: 0.875rem;
 }
 
 .jv-events__empty,

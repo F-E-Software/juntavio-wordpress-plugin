@@ -18,15 +18,16 @@ $jv_columns = isset( $attributes['columns'] ) ? max( 1, (int) $attributes['colum
 $jv_filter_categories = ! empty( $attributes['filterByCategory'] );
 
 $jv_args = array(
-	'limit'      => isset( $attributes['limit'] ) ? (int) $attributes['limit'] : 0,
-	'categories' => ( $jv_filter_categories && isset( $attributes['categories'] ) ) ? $attributes['categories'] : '',
-	'date'       => isset( $attributes['dateFilter'] ) ? $attributes['dateFilter'] : '',
-	'free'       => ! empty( $attributes['isFree'] ),
-	'sort'       => isset( $attributes['sort'] ) ? $attributes['sort'] : 'date',
-	'locale'     => isset( $attributes['locale'] ) ? $attributes['locale'] : '',
-	'excerpt'    => isset( $attributes['excerptLength'] ) ? (int) $attributes['excerptLength'] : 0,
-	'show_image' => ! isset( $attributes['showImage'] ) || ! empty( $attributes['showImage'] ),
-	'columns'    => $jv_columns,
+	'limit'         => isset( $attributes['limit'] ) ? (int) $attributes['limit'] : 0,
+	'categories'    => ( $jv_filter_categories && isset( $attributes['categories'] ) ) ? $attributes['categories'] : '',
+	'date'          => isset( $attributes['dateFilter'] ) ? $attributes['dateFilter'] : '',
+	'free'          => ! empty( $attributes['isFree'] ),
+	'sort'          => isset( $attributes['sort'] ) ? $attributes['sort'] : 'date',
+	'locale'        => isset( $attributes['locale'] ) ? $attributes['locale'] : '',
+	'excerpt'       => isset( $attributes['excerptLength'] ) ? (int) $attributes['excerptLength'] : 0,
+	'show_image'    => ! isset( $attributes['showImage'] ) || ! empty( $attributes['showImage'] ),
+	'columns'       => $jv_columns,
+	'enable_detail' => ! isset( $attributes['enableDetail'] ) || ! empty( $attributes['enableDetail'] ),
 );
 
 $jv_inner   = JV_Events_Render::cards_html( $jv_args );

@@ -56,6 +56,21 @@ class JV_Events_Client {
 	}
 
 	/**
+	 * Fetches a single event by id (requires the `events:detail` scope).
+	 *
+	 * @param string $id     Event id.
+	 * @param string $locale Locale for translations.
+	 * @return array<string,mixed>|WP_Error Decoded body on success, WP_Error otherwise.
+	 */
+	public function get_event( $id, $locale = 'en' ) {
+		$response = $this->request( '/events/' . rawurlencode( (string) $id ), array( 'locale' => $locale ) );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		return $response['body'];
+	}
+
+	/**
 	 * Fetches the category reference list.
 	 *
 	 * @param string $locale Locale for category titles.

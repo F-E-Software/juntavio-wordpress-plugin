@@ -80,6 +80,7 @@ function juntavio_events_shortcode( $atts ) {
 			'excerpt'    => 0,
 			'image'      => 'true',
 			'columns'    => 3,
+			'detail'     => 'true',
 		),
 		$atts,
 		'juntavio_events'
@@ -88,16 +89,17 @@ function juntavio_events_shortcode( $atts ) {
 	$columns = max( 1, (int) $atts['columns'] );
 
 	$args = array(
-		'limit'      => (int) $atts['limit'],
-		'categories' => $atts['categories'],
-		'date'       => $atts['date'],
-		'customDate' => $atts['customdate'],
-		'free'       => filter_var( $atts['free'], FILTER_VALIDATE_BOOLEAN ),
-		'sort'       => $atts['sort'],
-		'locale'     => $atts['locale'],
-		'excerpt'    => (int) $atts['excerpt'],
-		'show_image' => filter_var( $atts['image'], FILTER_VALIDATE_BOOLEAN ),
-		'columns'    => $columns,
+		'limit'         => (int) $atts['limit'],
+		'categories'    => $atts['categories'],
+		'date'          => $atts['date'],
+		'customDate'    => $atts['customdate'],
+		'free'          => filter_var( $atts['free'], FILTER_VALIDATE_BOOLEAN ),
+		'sort'          => $atts['sort'],
+		'locale'        => $atts['locale'],
+		'excerpt'       => (int) $atts['excerpt'],
+		'show_image'    => filter_var( $atts['image'], FILTER_VALIDATE_BOOLEAN ),
+		'columns'       => $columns,
+		'enable_detail' => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
 	);
 
 	$inner = JV_Events_Render::cards_html( $args );
