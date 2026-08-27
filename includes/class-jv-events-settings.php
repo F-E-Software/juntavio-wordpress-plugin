@@ -1,0 +1,438 @@
+<?php
+/**
+ * Settings screen and stored configuration for the Juntavio Events plugin.
+ *
+ * @package CreateBlock
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Owns the plugin option, the Settings API screen, and the Flush / Test actions.
+ *
+ * Everything the client and cache need to read (base URL, key, TTL, defaults)
+ * is exposed through the static accessors, so no other file touches the raw
+ * option array.
+ */
+class JV_Events_Settings {
+
+	const OPTION               = 'juntavio_events_settings';
+	const CACHE_VERSION_OPTION = 'juntavio_events_cache_version';
+	const MENU_SLUG            = 'juntavio-events';
+	const GROUP                = 'juntavio_events_group';
+
+	/**
+	 * Singleton instance.
+	 *
+	 * @var JV_Events_Settings|null
+	 */
+	private static $instance = null;
+
+	/**
+	 * Returns the shared instance.
+	 *
+	 * @return JV_Events_Settings
+	 */
+	public static function instance() {
+		if ( null === self::$instance ) {
+			self::$instance = new self();
+		}
+		return self::$instance;
+	}
+
+	/**
+	 * Hooks the screen and action handlers into WordPress.
+	 *
+	 * @return void
+	 */
+	public function register() {
+		add_action( 'admin_menu', array( $this, 'add_menu' ) );
+		add_action( 'admin_init', array( $this, 'register_settings' ) );
+		add_action( 'admin_post_juntavio_events_flush', array( $this, 'handle_flush' ) );
+		add_action( 'admin_post_juntavio_events_test', array( $this, 'handle_test' ) );
+	}
+
+	/**
+	 * The built-in defaults, merged under any stored values.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function defaults() {
+		return array(
+			'base_url'  => 'https://juntavio.com/api/public/v1',
+			'api_key'   => '',
+			'cache_ttl' => 720, // 12 minutes; the API itself caches ~10.
+			'locale'    => 'en',
+			'limit'     => 20,
+		);
+	}
+
+	/**
+	 * The full settings array with defaults applied.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function all() {
+		return wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
+	}
+
+	/**
+	 * Reads a single setting.
+	 *
+	 * @param string $key Setting key.
+	 * @return mixed Value, or null when unknown.
+	 */
+	public static function get( $key ) {
+		$all = self::all();
+		return array_key_exists( $key, $all ) ? $all[ $key ] : null;
+	}
+
+	/**
+	 * The current cache-busting version, incremented on flush.
+	 *
+	 * @return int
+	 */
+	public static function cache_version() {
+		return (int) get_option( self::CACHE_VERSION_OPTION, 1 );
+	}
+
+	/**
+	 * Whether a usable API key and base URL are configured.
+	 *
+	 * @return bool
+	 */
+	public static function is_configured() {
+		$all = self::all();
+		return '' !== $all['api_key'] && '' !== $all['base_url'];
+	}
+
+	/**
+	 * Registers the options page under Settings.
+	 *
+	 * @return void
+	 */
+	public function add_menu() {
+		add_options_page(
+			__( 'Juntavio Events', 'my-plugin' ),
+			__( 'Juntavio Events', 'my-plugin' ),
+			'manage_options',
+			self::MENU_SLUG,
+			array( $this, 'render_page' )
+		);
+	}
+
+	/**
+	 * Registers the single stored option and its sanitizer.
+	 *
+	 * @return void
+	 */
+	public function register_settings() {
+		register_setting(
+			self::GROUP,
+			self::OPTION,
+			array(
+				'type'              => 'array',
+				'sanitize_callback' => array( $this, 'sanitize' ),
+				'default'           => self::defaults(),
+			)
+		);
+	}
+
+	/**
+	 * Sanitizes submitted settings.
+	 *
+	 * The API key is write-only from the UI's point of view: an empty submission
+	 * keeps the stored key rather than wiping it, so the secret never has to be
+	 * echoed back into the form to survive a save.
+	 *
+	 * @param array<string,mixed> $input Raw submitted values.
+	 * @return array<string,mixed> Clean values to store.
+	 */
+	public function sanitize( $input ) {
+		$input   = is_array( $input ) ? $input : array();
+		$current = self::all();
+		$clean   = array();
+
+		$base_url          = isset( $input['base_url'] ) ? esc_url_raw( trim( $input['base_url'] ) ) : '';
+		$clean['base_url'] = untrailingslashit( $base_url );
+
+		$submitted_key = isset( $input['api_key'] ) ? trim( $input['api_key'] ) : '';
+		if ( '' === $submitted_key ) {
+			$clean['api_key'] = $current['api_key'];
+		} elseif ( self::is_valid_key( $submitted_key ) ) {
+			$clean['api_key'] = $submitted_key;
+		} else {
+			$clean['api_key'] = $current['api_key'];
+			add_settings_error(
+				self::OPTION,
+				'invalid_api_key',
+				__( 'That API key does not look like a Juntavio key (jvk_…). It was not saved.', 'my-plugin' )
+			);
+		}
+
+		$ttl                = isset( $input['cache_ttl'] ) ? absint( $input['cache_ttl'] ) : 720;
+		$clean['cache_ttl'] = max( 60, $ttl );
+
+		$locale          = isset( $input['locale'] ) ? sanitize_text_field( $input['locale'] ) : 'en';
+		$clean['locale'] = preg_replace( '/[^a-zA-Z_-]/', '', $locale );
+		if ( '' === $clean['locale'] ) {
+			$clean['locale'] = 'en';
+		}
+
+		$limit          = isset( $input['limit'] ) ? absint( $input['limit'] ) : 20;
+		$clean['limit'] = min( 100, max( 1, $limit ) );
+
+		// Any settings change should not serve pre-change payloads.
+		self::bump_cache_version();
+
+		return $clean;
+	}
+
+	/**
+	 * Validates the shape of a Juntavio API key (`jvk_<12>_<43>`).
+	 *
+	 * @param string $key Candidate key.
+	 * @return bool
+	 */
+	public static function is_valid_key( $key ) {
+		return 1 === preg_match( '/^jvk_[A-Za-z0-9_-]{12}_[A-Za-z0-9_-]{43}$/', $key );
+	}
+
+	/**
+	 * Increments the cache version, invalidating every cached response.
+	 *
+	 * @return void
+	 */
+	public static function bump_cache_version() {
+		update_option( self::CACHE_VERSION_OPTION, self::cache_version() + 1 );
+	}
+
+	/**
+	 * Handles the "Flush cache" button.
+	 *
+	 * @return void
+	 */
+	public function handle_flush() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'my-plugin' ) );
+		}
+		check_admin_referer( 'juntavio_events_flush' );
+
+		JV_Events_Cache::flush();
+
+		$this->redirect_back( 'flushed' );
+	}
+
+	/**
+	 * Handles the "Test connection" button by making a single-event request.
+	 *
+	 * @return void
+	 */
+	public function handle_test() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			wp_die( esc_html__( 'You are not allowed to do this.', 'my-plugin' ) );
+		}
+		check_admin_referer( 'juntavio_events_test' );
+
+		$client = self::client();
+		$result = $client->test_connection();
+
+		if ( is_wp_error( $result ) ) {
+			set_transient(
+				'juntavio_events_notice',
+				array(
+					'type' => 'error',
+					'text' => $result->get_error_message(),
+				),
+				60
+			);
+			$this->redirect_back( 'tested' );
+		}
+
+		$total = isset( $result['total'] ) ? (int) $result['total'] : 0;
+		$rate  = isset( $result['rate_remaining'] ) ? (int) $result['rate_remaining'] : null;
+		$text  = sprintf(
+			/* translators: %d: number of events reported by the API. */
+			__( 'Connection OK. The API reports %d event(s) for this key.', 'my-plugin' ),
+			$total
+		);
+		if ( null !== $rate ) {
+			$text .= ' ' . sprintf(
+				/* translators: %d: remaining requests in the current rate-limit window. */
+				__( 'Requests remaining this hour: %d.', 'my-plugin' ),
+				$rate
+			);
+		}
+
+		set_transient(
+			'juntavio_events_notice',
+			array(
+				'type' => 'success',
+				'text' => $text,
+			),
+			60
+		);
+		$this->redirect_back( 'tested' );
+	}
+
+	/**
+	 * Builds an API client from the stored settings.
+	 *
+	 * @return JV_Events_Client
+	 */
+	public static function client() {
+		$all = self::all();
+		return new JV_Events_Client( $all['base_url'], $all['api_key'] );
+	}
+
+	/**
+	 * Redirects back to the settings screen after a POST action.
+	 *
+	 * @param string $status Status slug for the query string.
+	 * @return void
+	 */
+	private function redirect_back( $status ) {
+		wp_safe_redirect(
+			add_query_arg(
+				array(
+					'page'      => self::MENU_SLUG,
+					'jv_status' => $status,
+				),
+				admin_url( 'options-general.php' )
+			)
+		);
+		exit;
+	}
+
+	/**
+	 * Renders the settings screen.
+	 *
+	 * @return void
+	 */
+	public function render_page() {
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
+		$all       = self::all();
+		$has_key   = '' !== $all['api_key'];
+		$key_hint  = $has_key ? substr( $all['api_key'], 0, 16 ) . '…' : '';
+		$flush_url = wp_nonce_url( admin_url( 'admin-post.php?action=juntavio_events_flush' ), 'juntavio_events_flush' );
+		$test_url  = wp_nonce_url( admin_url( 'admin-post.php?action=juntavio_events_test' ), 'juntavio_events_test' );
+
+		$this->render_action_notice();
+		?>
+		<div class="wrap">
+			<h1><?php esc_html_e( 'Juntavio Events', 'my-plugin' ); ?></h1>
+
+			<form action="options.php" method="post">
+				<?php settings_fields( self::GROUP ); ?>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row">
+							<label for="jv_base_url"><?php esc_html_e( 'API base URL', 'my-plugin' ); ?></label>
+						</th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[base_url]" id="jv_base_url"
+								type="url" class="regular-text" value="<?php echo esc_attr( $all['base_url'] ); ?>" />
+							<p class="description">
+								<?php esc_html_e( 'Default: https://juntavio.com/api/public/v1 — use http://localhost:3000/api/public/v1 for a local Juntavio.', 'my-plugin' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="jv_api_key"><?php esc_html_e( 'API key', 'my-plugin' ); ?></label>
+						</th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[api_key]" id="jv_api_key"
+								type="password" class="regular-text" autocomplete="off" value=""
+								placeholder="<?php echo $has_key ? esc_attr( $key_hint ) : 'jvk_…'; ?>" />
+							<p class="description">
+								<?php
+								if ( $has_key ) {
+									esc_html_e( 'A key is saved. Leave blank to keep it, or paste a new one to replace it.', 'my-plugin' );
+								} else {
+									esc_html_e( 'Paste your Juntavio API key (jvk_…). Stored server-side; never sent to the browser.', 'my-plugin' );
+								}
+								?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="jv_cache_ttl"><?php esc_html_e( 'Cache duration (seconds)', 'my-plugin' ); ?></label>
+						</th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[cache_ttl]" id="jv_cache_ttl"
+								type="number" min="60" step="1" class="small-text" value="<?php echo esc_attr( $all['cache_ttl'] ); ?>" />
+							<p class="description">
+								<?php esc_html_e( 'How long to reuse a fetched response. Default 720 (12 minutes). Minimum 60.', 'my-plugin' ); ?>
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="jv_locale"><?php esc_html_e( 'Default locale', 'my-plugin' ); ?></label>
+						</th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[locale]" id="jv_locale"
+								type="text" class="small-text" value="<?php echo esc_attr( $all['locale'] ); ?>" />
+						</td>
+					</tr>
+					<tr>
+						<th scope="row">
+							<label for="jv_limit"><?php esc_html_e( 'Default number of events', 'my-plugin' ); ?></label>
+						</th>
+						<td>
+							<input name="<?php echo esc_attr( self::OPTION ); ?>[limit]" id="jv_limit"
+								type="number" min="1" max="100" step="1" class="small-text" value="<?php echo esc_attr( $all['limit'] ); ?>" />
+						</td>
+					</tr>
+				</table>
+				<?php submit_button(); ?>
+			</form>
+
+			<hr />
+			<h2><?php esc_html_e( 'Maintenance', 'my-plugin' ); ?></h2>
+			<p>
+				<a href="<?php echo esc_url( $test_url ); ?>" class="button">
+					<?php esc_html_e( 'Test connection', 'my-plugin' ); ?>
+				</a>
+				<a href="<?php echo esc_url( $flush_url ); ?>" class="button">
+					<?php esc_html_e( 'Flush cache', 'my-plugin' ); ?>
+				</a>
+			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Prints the one-shot notice stored by a Flush / Test action.
+	 *
+	 * @return void
+	 */
+	private function render_action_notice() {
+		$notice = get_transient( 'juntavio_events_notice' );
+		if ( $notice ) {
+			delete_transient( 'juntavio_events_notice' );
+			$class = 'success' === $notice['type'] ? 'notice-success' : 'notice-error';
+			printf(
+				'<div class="notice %1$s is-dismissible"><p>%2$s</p></div>',
+				esc_attr( $class ),
+				esc_html( $notice['text'] )
+			);
+			return;
+		}
+
+		$status = isset( $_GET['jv_status'] ) ? sanitize_key( wp_unslash( $_GET['jv_status'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		if ( 'flushed' === $status ) {
+			printf(
+				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
+				esc_html__( 'Cache flushed.', 'my-plugin' )
+			);
+		}
+	}
+}
