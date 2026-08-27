@@ -24,6 +24,12 @@ class JV_Events_Cache {
 	const BACKUP_TTL = DAY_IN_SECONDS;
 
 	/**
+	 * Categories are static code data on the API side, so they can be held far
+	 * longer than the per-request event TTL.
+	 */
+	const CATEGORIES_TTL = 6 * HOUR_IN_SECONDS;
+
+	/**
 	 * Returns an event listing, from cache when possible.
 	 *
 	 * @param array<string,mixed> $params Query parameters.
@@ -32,12 +38,59 @@ class JV_Events_Cache {
 	 *                                       neither a fresh nor a backup copy.
 	 */
 	public static function get_events( array $params = array(), $ttl = null ) {
-		$params = self::normalize( $params );
-		$ttl    = null === $ttl ? (int) JV_Events_Settings::get( 'cache_ttl' ) : (int) $ttl;
-		$ttl    = max( 60, $ttl );
+		$ttl = null === $ttl ? (int) JV_Events_Settings::get( 'cache_ttl' ) : (int) $ttl;
 
-		$fresh_key  = self::key( $params, 'fresh' );
-		$backup_key = self::key( $params, 'backup' );
+		return self::remember(
+			'events',
+			$params,
+			$ttl,
+			static function ( $client, $p ) {
+				return $client->get_events( $p );
+			}
+		);
+	}
+
+	/**
+	 * Returns the category reference list, from cache when possible.
+	 *
+	 * @param string $locale Locale for category titles.
+	 * @return array<string,mixed>|WP_Error Decoded body, or WP_Error.
+	 */
+	public static function get_categories( $locale = 'en' ) {
+		return self::remember(
+			'categories',
+			array( 'locale' => $locale ),
+			self::CATEGORIES_TTL,
+			static function ( $client, $p ) {
+				return $client->get_categories( isset( $p['locale'] ) ? $p['locale'] : 'en' );
+			}
+		);
+	}
+
+	/**
+	 * Invalidates every cached response by bumping the version salt.
+	 *
+	 * @return void
+	 */
+	public static function flush() {
+		JV_Events_Settings::bump_cache_version();
+	}
+
+	/**
+	 * Fetch-through cache with a stale-on-error backup.
+	 *
+	 * @param string              $bucket  Namespace for the entry (e.g. "events").
+	 * @param array<string,mixed> $params  Query parameters.
+	 * @param int                 $ttl     Fresh-copy TTL in seconds.
+	 * @param callable            $fetcher Receives ( JV_Events_Client, array $params ).
+	 * @return array<string,mixed>|WP_Error
+	 */
+	private static function remember( $bucket, array $params, $ttl, callable $fetcher ) {
+		$params = self::normalize( $params );
+		$ttl    = max( 60, (int) $ttl );
+
+		$fresh_key  = self::key( $bucket, $params, 'fresh' );
+		$backup_key = self::key( $bucket, $params, 'backup' );
 
 		$fresh = get_transient( $fresh_key );
 		if ( false !== $fresh ) {
@@ -45,7 +98,7 @@ class JV_Events_Cache {
 		}
 
 		$client = JV_Events_Settings::client();
-		$result = $client->get_events( $params );
+		$result = $fetcher( $client, $params );
 
 		if ( is_wp_error( $result ) ) {
 			$backup = get_transient( $backup_key );
@@ -59,15 +112,6 @@ class JV_Events_Cache {
 		set_transient( $backup_key, $result, self::BACKUP_TTL );
 
 		return $result;
-	}
-
-	/**
-	 * Invalidates every cached response by bumping the version salt.
-	 *
-	 * @return void
-	 */
-	public static function flush() {
-		JV_Events_Settings::bump_cache_version();
 	}
 
 	/**
@@ -92,19 +136,20 @@ class JV_Events_Cache {
 	}
 
 	/**
-	 * Builds a transient key for a set of params and a copy kind.
+	 * Builds a transient key for a bucket, its params and a copy kind.
 	 *
 	 * The base URL and version salt are folded in so switching environments or
 	 * flushing never reuses a stale entry.
 	 *
+	 * @param string              $bucket Entry namespace.
 	 * @param array<string,mixed> $params Normalized params.
 	 * @param string              $kind   'fresh' or 'backup'.
 	 * @return string
 	 */
-	private static function key( array $params, $kind ) {
+	private static function key( $bucket, array $params, $kind ) {
 		$base    = (string) JV_Events_Settings::get( 'base_url' );
 		$version = JV_Events_Settings::cache_version();
-		$hash    = md5( $base . '|' . wp_json_encode( $params ) . '|v' . $version . '|' . $kind );
+		$hash    = md5( $bucket . '|' . $base . '|' . wp_json_encode( $params ) . '|v' . $version . '|' . $kind );
 		return self::PREFIX . $hash;
 	}
 }

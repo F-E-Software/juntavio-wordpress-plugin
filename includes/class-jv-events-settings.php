@@ -70,6 +70,21 @@ class JV_Events_Settings {
 	}
 
 	/**
+	 * Locales the Juntavio platform is documented in, as code => label.
+	 *
+	 * Used for the settings dropdown and to validate the stored value.
+	 *
+	 * @return array<string,string>
+	 */
+	public static function locales() {
+		return array(
+			'en' => __( 'English', 'my-plugin' ),
+			'de' => __( 'Deutsch', 'my-plugin' ),
+			'nl' => __( 'Nederlands', 'my-plugin' ),
+		);
+	}
+
+	/**
 	 * The full settings array with defaults applied.
 	 *
 	 * @return array<string,mixed>
@@ -176,10 +191,7 @@ class JV_Events_Settings {
 		$clean['cache_ttl'] = max( 60, $ttl );
 
 		$locale          = isset( $input['locale'] ) ? sanitize_text_field( $input['locale'] ) : 'en';
-		$clean['locale'] = preg_replace( '/[^a-zA-Z_-]/', '', $locale );
-		if ( '' === $clean['locale'] ) {
-			$clean['locale'] = 'en';
-		}
+		$clean['locale'] = array_key_exists( $locale, self::locales() ) ? $locale : 'en';
 
 		$limit          = isset( $input['limit'] ) ? absint( $input['limit'] ) : 20;
 		$clean['limit'] = min( 100, max( 1, $limit ) );
@@ -378,8 +390,16 @@ class JV_Events_Settings {
 							<label for="jv_locale"><?php esc_html_e( 'Default locale', 'my-plugin' ); ?></label>
 						</th>
 						<td>
-							<input name="<?php echo esc_attr( self::OPTION ); ?>[locale]" id="jv_locale"
-								type="text" class="small-text" value="<?php echo esc_attr( $all['locale'] ); ?>" />
+							<select name="<?php echo esc_attr( self::OPTION ); ?>[locale]" id="jv_locale">
+								<?php foreach ( self::locales() as $code => $label ) : ?>
+									<option value="<?php echo esc_attr( $code ); ?>" <?php selected( $all['locale'], $code ); ?>>
+										<?php echo esc_html( $label . ' (' . $code . ')' ); ?>
+									</option>
+								<?php endforeach; ?>
+							</select>
+							<p class="description">
+								<?php esc_html_e( 'Language used to resolve event and category translations.', 'my-plugin' ); ?>
+							</p>
 						</td>
 					</tr>
 					<tr>

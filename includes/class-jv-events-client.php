@@ -56,6 +56,20 @@ class JV_Events_Client {
 	}
 
 	/**
+	 * Fetches the category reference list.
+	 *
+	 * @param string $locale Locale for category titles.
+	 * @return array<string,mixed>|WP_Error Decoded body on success, WP_Error otherwise.
+	 */
+	public function get_categories( $locale = 'en' ) {
+		$response = $this->request( '/categories', array( 'locale' => $locale ) );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		return $response['body'];
+	}
+
+	/**
 	 * Runs a cheap request to verify the key works.
 	 *
 	 * @return array{total:int,rate_remaining:?int}|WP_Error
