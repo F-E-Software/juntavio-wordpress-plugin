@@ -191,8 +191,8 @@ export default function Edit( { attributes, setAttributes } ) {
 						onChange={ ( value ) => setAttributes( { showImage: value } ) }
 					/>
 					<ToggleControl
-						label={ __( 'Link cards to detail view', 'my-plugin' ) }
-						help={ __( 'Clicking a card opens the full event (needs the events:detail API scope).', 'my-plugin' ) }
+						label={ __( 'Allow detail page', 'my-plugin' ) }
+						help={ __( 'When on, cards link to a full event page (needs the events:detail API scope). When off, cards are not clickable and the detail page is disabled.', 'my-plugin' ) }
 						checked={ enableDetail }
 						onChange={ ( value ) => setAttributes( { enableDetail: value } ) }
 					/>
