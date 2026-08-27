@@ -59,14 +59,42 @@ class JV_Events_Render {
 			return '<p class="jv-events__empty">' . esc_html__( 'No upcoming events.', 'my-plugin' ) . '</p>';
 		}
 
+		$category_map = self::category_map( isset( $params['locale'] ) ? $params['locale'] : 'en' );
+
 		$cards = '';
 		foreach ( $events as $event ) {
 			if ( is_array( $event ) ) {
-				$cards .= self::card( $event, $args );
+				$cards .= self::card( $event, $args, $category_map );
 			}
 		}
 
 		return $cards;
+	}
+
+	/**
+	 * Builds a category id => title lookup for the given locale.
+	 *
+	 * The event listing carries only `categoryId`, so the human name comes from
+	 * the (separately cached) category reference. A failure here just means no
+	 * pills, never a broken listing.
+	 *
+	 * @param string $locale Locale for the titles.
+	 * @return array<int,string>
+	 */
+	private static function category_map( $locale ) {
+		$data = JV_Events_Cache::get_categories( $locale );
+		if ( is_wp_error( $data ) ) {
+			return array();
+		}
+
+		$list = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
+		$map  = array();
+		foreach ( $list as $category ) {
+			if ( isset( $category['id'], $category['title'] ) ) {
+				$map[ (int) $category['id'] ] = (string) $category['title'];
+			}
+		}
+		return $map;
 	}
 
 	/**
@@ -127,18 +155,21 @@ class JV_Events_Render {
 	/**
 	 * Renders a single event card.
 	 *
-	 * @param array<string,mixed> $event An event from the API.
-	 * @param array<string,mixed> $args  Display arguments.
+	 * @param array<string,mixed> $event        An event from the API.
+	 * @param array<string,mixed> $args         Display arguments.
+	 * @param array<int,string>   $category_map Category id => title lookup.
 	 * @return string
 	 */
-	private static function card( array $event, array $args ) {
-		$title      = isset( $event['title'] ) ? (string) $event['title'] : '';
-		$location   = isset( $event['location'] ) ? (string) $event['location'] : '';
-		$image      = isset( $event['image'] ) ? (string) $event['image'] : '';
-		$is_free    = ! empty( $event['isFree'] );
-		$excerpt    = isset( $event['descriptionText'] ) ? (string) $event['descriptionText'] : '';
-		$show_image = ! isset( $args['show_image'] ) || ! empty( $args['show_image'] );
-		$when       = self::format_when( $event );
+	private static function card( array $event, array $args, array $category_map = array() ) {
+		$title       = isset( $event['title'] ) ? (string) $event['title'] : '';
+		$location    = isset( $event['location'] ) ? (string) $event['location'] : '';
+		$image       = isset( $event['image'] ) ? (string) $event['image'] : '';
+		$is_free     = ! empty( $event['isFree'] );
+		$excerpt     = isset( $event['descriptionText'] ) ? (string) $event['descriptionText'] : '';
+		$show_image  = ! isset( $args['show_image'] ) || ! empty( $args['show_image'] );
+		$when        = self::format_when( $event );
+		$category_id = isset( $event['categoryId'] ) ? (int) $event['categoryId'] : 0;
+		$category    = ( $category_id && isset( $category_map[ $category_id ] ) ) ? $category_map[ $category_id ] : '';
 
 		$html = '<article class="jv-events__card">';
 
@@ -151,6 +182,10 @@ class JV_Events_Render {
 		}
 
 		$html .= '<div class="jv-events__body">';
+
+		if ( '' !== $category ) {
+			$html .= '<span class="jv-events__category">' . esc_html( $category ) . '</span>';
+		}
 
 		if ( '' !== $when ) {
 			$html .= '<p class="jv-events__date">' . esc_html( $when ) . '</p>';
