@@ -69,7 +69,10 @@ return array(
 		),
 		'textdomain' => 'my-plugin',
 		'editorScript' => 'file:./index.js',
-		'editorStyle' => 'file:./index.css',
+		'editorStyle' => array(
+			'file:./index.css',
+			'juntavio-events'
+		),
 		'render' => 'file:./render.php'
 	)
 );
