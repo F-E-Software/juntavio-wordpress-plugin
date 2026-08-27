@@ -69,6 +69,15 @@ return array(
 			'enableDetail' => array(
 				'type' => 'boolean',
 				'default' => true
+			),
+			'userFilters' => array(
+				'type' => 'array',
+				'items' => array(
+					'type' => 'string'
+				),
+				'default' => array(
+					
+				)
 			)
 		),
 		'textdomain' => 'my-plugin',

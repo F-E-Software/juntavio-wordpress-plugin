@@ -81,9 +81,19 @@ function juntavio_events_shortcode( $atts ) {
 			'image'      => 'true',
 			'columns'    => 3,
 			'detail'     => 'true',
+			'filters'    => '',
 		),
 		$atts,
 		'juntavio_events'
+	);
+
+	$user_filters = array_values(
+		array_filter(
+			array_map( 'trim', explode( ',', (string) $atts['filters'] ) ),
+			static function ( $value ) {
+				return in_array( $value, array( 'categories', 'date', 'free' ), true );
+			}
+		)
 	);
 
 	$columns = max( 1, (int) $atts['columns'] );
@@ -100,6 +110,7 @@ function juntavio_events_shortcode( $atts ) {
 		'show_image'    => filter_var( $atts['image'], FILTER_VALIDATE_BOOLEAN ),
 		'columns'       => $columns,
 		'enable_detail' => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
+		'user_filters'  => $user_filters,
 	);
 
 	$inner = JV_Events_Render::cards_html( $args );

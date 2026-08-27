@@ -24,7 +24,8 @@
 		"excerptLength": { "type": "number", "default": 0 },
 		"showImage": { "type": "boolean", "default": true },
 		"columns": { "type": "number", "default": 3 },
-		"enableDetail": { "type": "boolean", "default": true }
+		"enableDetail": { "type": "boolean", "default": true },
+		"userFilters": { "type": "array", "items": { "type": "string" }, "default": [] }
 	},
 	"textdomain": "my-plugin",
 	"editorScript": "file:./index.js",

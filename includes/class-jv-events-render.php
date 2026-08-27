@@ -52,11 +52,19 @@ class JV_Events_Render {
 			}
 		}
 
+		// Visitor-facing filters: let the reader's selection override the block's
+		// configured query before it is turned into API parameters.
+		$user_filters = ( isset( $args['user_filters'] ) && is_array( $args['user_filters'] ) ) ? $args['user_filters'] : array();
+		$selected     = self::apply_user_filters( $user_filters, $args );
+
 		$params = self::build_params( $args );
 		$data   = JV_Events_Cache::get_events( $params );
 
+		$locale       = isset( $params['locale'] ) ? $params['locale'] : 'en';
+		$filters_html = empty( $user_filters ) ? '' : self::filter_bar( $user_filters, $selected, $locale );
+
 		if ( is_wp_error( $data ) ) {
-			return self::admin_notice(
+			return $filters_html . self::admin_notice(
 				sprintf(
 					/* translators: %s: error message from the API. */
 					__( 'Juntavio Events could not load: %s', 'my-plugin' ),
@@ -67,10 +75,10 @@ class JV_Events_Render {
 
 		$events = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
 		if ( empty( $events ) ) {
-			return '<p class="jv-events__empty">' . esc_html__( 'No upcoming events.', 'my-plugin' ) . '</p>';
+			return $filters_html . '<p class="jv-events__empty">' . esc_html__( 'No matching events.', 'my-plugin' ) . '</p>';
 		}
 
-		$category_map = self::category_map( isset( $params['locale'] ) ? $params['locale'] : 'en' );
+		$category_map = self::category_map( $locale );
 
 		$cards = '';
 		foreach ( $events as $event ) {
@@ -79,7 +87,130 @@ class JV_Events_Render {
 			}
 		}
 
-		return $cards;
+		return $filters_html . '<div class="jv-events__grid">' . $cards . '</div>';
+	}
+
+	/**
+	 * Reads the visitor's filter selection from the query string and folds it
+	 * into $args, returning the selection so the filter bar can reflect it.
+	 *
+	 * A hidden `jv_filtered` marker distinguishes "submitted with nothing
+	 * checked" (which should clear a filter) from "not submitted yet" (which
+	 * should leave the block's own configuration untouched).
+	 *
+	 * @param array<int,string>   $user_filters Enabled filter keys.
+	 * @param array<string,mixed> $args         Display arguments (modified in place).
+	 * @return array{categories:array<int,int>,date:string,free:bool}
+	 */
+	private static function apply_user_filters( array $user_filters, array &$args ) {
+		$selected = array(
+			'categories' => array(),
+			'date'       => '',
+			'free'       => false,
+		);
+
+		if ( empty( $user_filters ) ) {
+			return $selected;
+		}
+
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display filters, no state change.
+		if ( ! isset( $_GET['jv_filtered'] ) ) {
+			return $selected;
+		}
+
+		if ( in_array( 'categories', $user_filters, true ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display filter.
+			$raw                    = isset( $_GET['jv_cat'] ) ? array_map( 'absint', (array) wp_unslash( $_GET['jv_cat'] ) ) : array();
+			$ids                    = array_values( array_filter( $raw ) );
+			$selected['categories'] = $ids;
+			$args['categories']     = implode( ',', $ids );
+		}
+
+		if ( in_array( 'date', $user_filters, true ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display filter.
+			$selected['date'] = isset( $_GET['jv_date'] ) ? sanitize_text_field( wp_unslash( $_GET['jv_date'] ) ) : '';
+			$args['date']     = $selected['date'];
+		}
+
+		if ( in_array( 'free', $user_filters, true ) ) {
+			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display filter.
+			$selected['free'] = isset( $_GET['jv_free'] );
+			$args['free']     = $selected['free'];
+		}
+
+		return $selected;
+	}
+
+	/**
+	 * Renders the visitor filter bar as a GET form above the grid.
+	 *
+	 * @param array<int,string>                                      $user_filters Enabled filter keys.
+	 * @param array{categories:array<int,int>,date:string,free:bool} $selected     Current selection.
+	 * @param string                                                 $locale       Locale for category titles.
+	 * @return string
+	 */
+	private static function filter_bar( array $user_filters, array $selected, $locale ) {
+		$action = get_permalink();
+		if ( ! $action ) {
+			$action = remove_query_arg( array( 'jv_event', 'jv_cat', 'jv_date', 'jv_free', 'jv_filtered' ) );
+		}
+
+		$html  = '<form class="jv-events__filters" method="get" action="' . esc_url( $action ) . '">';
+		$html .= '<input type="hidden" name="jv_filtered" value="1" />';
+
+		if ( in_array( 'categories', $user_filters, true ) ) {
+			$map = self::category_map( $locale );
+			if ( ! empty( $map ) ) {
+				$chosen = array_map( 'strval', $selected['categories'] );
+				$html  .= '<label class="jv-events__filter"><span>' . esc_html__( 'Categories', 'my-plugin' ) . '</span>';
+				$html  .= '<select name="jv_cat[]" multiple size="4">';
+				foreach ( $map as $id => $title ) {
+					$is_sel = in_array( (string) $id, $chosen, true ) ? ' selected' : '';
+					$html  .= '<option value="' . esc_attr( $id ) . '"' . $is_sel . '>' . esc_html( $title ) . '</option>';
+				}
+				$html .= '</select></label>';
+			}
+		}
+
+		if ( in_array( 'date', $user_filters, true ) ) {
+			$html .= '<label class="jv-events__filter"><span>' . esc_html__( 'Date', 'my-plugin' ) . '</span>';
+			$html .= '<select name="jv_date">';
+			foreach ( self::date_options() as $value => $label ) {
+				$is_sel = ( $selected['date'] === $value ) ? ' selected' : '';
+				$html  .= '<option value="' . esc_attr( $value ) . '"' . $is_sel . '>' . esc_html( $label ) . '</option>';
+			}
+			$html .= '</select></label>';
+		}
+
+		if ( in_array( 'free', $user_filters, true ) ) {
+			$checked = $selected['free'] ? ' checked' : '';
+			$html   .= '<label class="jv-events__filter jv-events__filter--check"><input type="checkbox" name="jv_free" value="1"' . $checked . ' /> '
+				. esc_html__( 'Free only', 'my-plugin' ) . '</label>';
+		}
+
+		$html .= '<button type="submit" class="jv-events__filter-submit">' . esc_html__( 'Filter', 'my-plugin' ) . '</button>';
+		$html .= '<a class="jv-events__filter-reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Reset', 'my-plugin' ) . '</a>';
+		$html .= '</form>';
+
+		return $html;
+	}
+
+	/**
+	 * The date presets offered to visitors, as value => label.
+	 *
+	 * @return array<string,string>
+	 */
+	private static function date_options() {
+		return array(
+			''             => __( 'Any date', 'my-plugin' ),
+			'today'        => __( 'Today', 'my-plugin' ),
+			'tomorrow'     => __( 'Tomorrow', 'my-plugin' ),
+			'this_week'    => __( 'This week', 'my-plugin' ),
+			'this_weekend' => __( 'This weekend', 'my-plugin' ),
+			'next_week'    => __( 'Next week', 'my-plugin' ),
+			'next_weekend' => __( 'Next weekend', 'my-plugin' ),
+			'this_month'   => __( 'This month', 'my-plugin' ),
+		);
 	}
 
 	/**

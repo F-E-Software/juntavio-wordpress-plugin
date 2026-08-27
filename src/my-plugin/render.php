@@ -28,6 +28,7 @@ $jv_args = array(
 	'show_image'    => ! isset( $attributes['showImage'] ) || ! empty( $attributes['showImage'] ),
 	'columns'       => $jv_columns,
 	'enable_detail' => ! isset( $attributes['enableDetail'] ) || ! empty( $attributes['enableDetail'] ),
+	'user_filters'  => isset( $attributes['userFilters'] ) && is_array( $attributes['userFilters'] ) ? $attributes['userFilters'] : array(),
 );
 
 $jv_inner   = JV_Events_Render::cards_html( $jv_args );
@@ -39,5 +40,10 @@ $jv_wrapper = get_block_wrapper_attributes(
 );
 ?>
 <div <?php echo wp_kses_data( $jv_wrapper ); ?>>
-	<?php echo wp_kses_post( $jv_inner ); ?>
+	<?php
+	// $jv_inner is built by JV_Events_Render, which escapes every dynamic value
+	// (esc_html/esc_url/esc_attr) and wp_kses()es any API HTML itself. It also
+	// emits form controls (select/option/input) that wp_kses_post would strip.
+	echo $jv_inner; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- pre-escaped by JV_Events_Render.
+	?>
 </div>

@@ -64,6 +64,13 @@
     "enableDetail": {
       "type": "boolean",
       "default": true
+    },
+    "userFilters": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "default": []
     }
   },
   "textdomain": "my-plugin",
