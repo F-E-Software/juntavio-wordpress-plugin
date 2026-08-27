@@ -123,6 +123,16 @@ export default function Edit( { attributes, setAttributes } ) {
 
 	const blockProps = useBlockProps();
 
+	const toggleFilter = ( key, on ) => {
+		const next = new Set( userFilters );
+		if ( on ) {
+			next.add( key );
+		} else {
+			next.delete( key );
+		}
+		setAttributes( { userFilters: Array.from( next ) } );
+	};
+
 	return (
 		<>
 			<InspectorControls>
@@ -207,17 +217,23 @@ export default function Edit( { attributes, setAttributes } ) {
 					/>
 				</PanelBody>
 				<PanelBody title={ __( 'Visitor filters', 'my-plugin' ) } initialOpen={ false }>
-					<SelectControl
-						multiple
-						label={ __( 'Filters shown to visitors', 'my-plugin' ) }
-						help={ __( 'Selected filters appear above the grid so visitors can narrow the events themselves.', 'my-plugin' ) }
-						value={ userFilters }
-						options={ [
-							{ label: __( 'Categories', 'my-plugin' ), value: 'categories' },
-							{ label: __( 'Date', 'my-plugin' ), value: 'date' },
-							{ label: __( 'Free only', 'my-plugin' ), value: 'free' },
-						] }
-						onChange={ ( value ) => setAttributes( { userFilters: value } ) }
+					<p className="jv-events-help">
+						{ __( 'Filters shown above the grid so visitors can narrow the events themselves.', 'my-plugin' ) }
+					</p>
+					<ToggleControl
+						label={ __( 'Categories', 'my-plugin' ) }
+						checked={ userFilters.includes( 'categories' ) }
+						onChange={ ( on ) => toggleFilter( 'categories', on ) }
+					/>
+					<ToggleControl
+						label={ __( 'Date', 'my-plugin' ) }
+						checked={ userFilters.includes( 'date' ) }
+						onChange={ ( on ) => toggleFilter( 'date', on ) }
+					/>
+					<ToggleControl
+						label={ __( 'Free only', 'my-plugin' ) }
+						checked={ userFilters.includes( 'free' ) }
+						onChange={ ( on ) => toggleFilter( 'free', on ) }
 					/>
 				</PanelBody>
 			</InspectorControls>
