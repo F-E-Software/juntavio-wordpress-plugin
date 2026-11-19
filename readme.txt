@@ -43,8 +43,33 @@ Juntavio Events shows the upcoming events of your Juntavio city on any page, as 
 * `columns` (default 3): grid columns.
 * `detail` (default true): link cards to the event detail page.
 * `filters`: comma-separated visitor filters to show: `categories`, `date`, `free`.
+* `variant`: `plain` removes the card boxes (borders and background).
+* `accent`: hex colour for badges, active chips and buttons, e.g. `#e11d48`.
+* `class`: extra CSS classes on the wrapper.
+* `detailurl`: open event details on another page that also holds the events element, e.g. `detailurl="/events/"` for a landing page teaser.
 
 Example: `[juntavio_events limit="9" date="this_weekend" filters="categories,date"]`
+
+== Styling and page builders ==
+
+The element is designed to need little or no CSS on a real site:
+
+* It inherits the surrounding font and text colour, and its sizes scale with the font size around it, so it fits light and dark sections alike.
+* The grid drops columns when its container gets narrow, so it works inside a narrow page builder column or sidebar.
+* The accent colour follows Elementor's global accent colour, or the block theme's `primary` colour, when no accent is set.
+* On Elementor sites, event titles use the kit's Primary font and buttons use its Accent font, like Elementor's own Heading and Button widgets.
+* Theme heading styles still apply to event titles; only their size is fixed.
+
+In the block editor (also in Kubio and other block-based builders), use the block's Color, Typography and Dimensions settings, the "Cards" and "Plain" styles, and the Accent panel.
+
+In Elementor, Divi and similar builders, place the `[juntavio_events]` shortcode in a Shortcode widget. For finer control, set any of these CSS custom properties on the widget, section or `.jv-events`:
+
+* `--jv-accent`, `--jv-button-bg`, `--jv-button-text`, `--jv-button-radius`
+* `--jv-gap`, `--jv-card-min-width`, `--jv-card-padding`, `--jv-card-bg`
+* `--jv-border-color`, `--jv-radius`, `--jv-image-ratio` (e.g. `4 / 3`)
+* `--jv-title-size`, `--jv-detail-width`, `--jv-detail-title-size`
+
+Example (Elementor Pro, Advanced > Custom CSS): `selector { --jv-radius: 0; --jv-image-ratio: 1; }`
 
 == Frequently Asked Questions ==
 

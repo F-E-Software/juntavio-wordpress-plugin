@@ -189,7 +189,7 @@ class JV_Events_Render {
 		}
 
 		$html .= '<div class="jv-events__filter-actions">';
-		$html .= '<button type="submit" class="jv-events__filter-submit">' . esc_html__( 'Filter', 'juntavio-events' ) . '</button>';
+		$html .= '<button type="submit" class="jv-events__filter-submit jv-events__button">' . esc_html__( 'Filter', 'juntavio-events' ) . '</button>';
 		$html .= '<a class="jv-events__filter-reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Reset', 'juntavio-events' ) . '</a>';
 		$html .= '</div></form>';
 
@@ -317,7 +317,10 @@ class JV_Events_Render {
 		$linkable    = $enable_detail && '' !== $event_id;
 
 		if ( $linkable ) {
-			$href = add_query_arg( 'jv_event', $event_id );
+			// Detail links open on this page, or on another page that holds an
+			// events element (e.g. a landing-page teaser linking to /events/).
+			$base = ! empty( $args['detail_url'] ) ? (string) $args['detail_url'] : false;
+			$href = add_query_arg( 'jv_event', $event_id, $base );
 			$html = '<a class="jv-events__card jv-events__card--link" href="' . esc_url( $href ) . '">';
 		} else {
 			$html = '<article class="jv-events__card">';
@@ -533,7 +536,7 @@ class JV_Events_Render {
 		}
 
 		if ( '' !== $external ) {
-			$html .= '<p><a class="jv-events__external" href="' . esc_url( $external ) . '" target="_blank" rel="noopener noreferrer">'
+			$html .= '<p class="jv-events__cta"><a class="jv-events__external jv-events__button" href="' . esc_url( $external ) . '" target="_blank" rel="noopener noreferrer">'
 				. esc_html__( 'Visit event page', 'juntavio-events' ) . '</a></p>';
 		}
 

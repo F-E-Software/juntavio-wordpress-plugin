@@ -31,11 +31,17 @@ $jv_args = array(
 	'user_filters'  => isset( $attributes['userFilters'] ) && is_array( $attributes['userFilters'] ) ? $attributes['userFilters'] : array(),
 );
 
+$jv_style  = '--jv-columns:' . $jv_columns . ';';
+$jv_accent = isset( $attributes['accentColor'] ) ? sanitize_hex_color( (string) $attributes['accentColor'] ) : '';
+if ( $jv_accent ) {
+	$jv_style .= '--jv-accent:' . $jv_accent . ';';
+}
+
 $jv_inner   = JV_Events_Render::cards_html( $jv_args );
 $jv_wrapper = get_block_wrapper_attributes(
 	array(
 		'class' => 'jv-events',
-		'style' => '--jv-columns:' . $jv_columns . ';',
+		'style' => $jv_style,
 	)
 );
 ?>

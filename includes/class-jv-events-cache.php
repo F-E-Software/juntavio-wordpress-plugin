@@ -89,6 +89,22 @@ class JV_Events_Cache {
 	}
 
 	/**
+	 * Returns the city the API key is bound to, from cache when possible.
+	 *
+	 * @return array<string,mixed>|WP_Error Decoded body, or WP_Error.
+	 */
+	public static function get_city() {
+		return self::remember(
+			'city',
+			array(),
+			self::CATEGORIES_TTL,
+			static function ( $client ) {
+				return $client->get_city();
+			}
+		);
+	}
+
+	/**
 	 * Invalidates every cached response by bumping the version salt.
 	 *
 	 * @return void

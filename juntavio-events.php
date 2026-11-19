@@ -63,7 +63,10 @@ add_action( 'init', 'juntavio_events_register_assets' );
  * Renders the `[juntavio_events]` shortcode.
  *
  * Accepts the same options as the block: limit, categories, date, free, sort,
- * locale, excerpt, image and columns.
+ * locale, excerpt, image and columns. For page builders it also takes
+ * `variant` ("plain" drops the card boxes), `class` (extra wrapper classes)
+ * `accent` (a hex colour for badges, chips and buttons) and `detailurl`
+ * (open event details on another page, e.g. a teaser linking to /events/).
  *
  * @param array<string,mixed>|string $atts Shortcode attributes.
  * @return string
@@ -83,6 +86,10 @@ function juntavio_events_shortcode( $atts ) {
 			'columns'    => 3,
 			'detail'     => 'true',
 			'filters'    => '',
+			'variant'    => '',
+			'class'      => '',
+			'accent'     => '',
+			'detailurl'  => '',
 		),
 		$atts,
 		'juntavio_events'
@@ -112,13 +119,32 @@ function juntavio_events_shortcode( $atts ) {
 		'columns'       => $columns,
 		'enable_detail' => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
 		'user_filters'  => $user_filters,
+		'detail_url'    => esc_url_raw( (string) $atts['detailurl'] ),
 	);
 
 	$inner = JV_Events_Render::cards_html( $args );
 
+	$classes = array( 'jv-events' );
+	if ( 'plain' === $atts['variant'] ) {
+		$classes[] = 'is-style-plain';
+	}
+	foreach ( preg_split( '/\s+/', (string) $atts['class'], -1, PREG_SPLIT_NO_EMPTY ) as $extra ) {
+		$extra = sanitize_html_class( $extra );
+		if ( '' !== $extra ) {
+			$classes[] = $extra;
+		}
+	}
+
+	$style  = '--jv-columns:' . $columns . ';';
+	$accent = sanitize_hex_color( (string) $atts['accent'] );
+	if ( $accent ) {
+		$style .= '--jv-accent:' . $accent . ';';
+	}
+
 	return sprintf(
-		'<div class="jv-events" style="--jv-columns:%1$d;">%2$s</div>',
-		$columns,
+		'<div class="%1$s" style="%2$s">%3$s</div>',
+		esc_attr( implode( ' ', $classes ) ),
+		esc_attr( $style ),
 		$inner
 	);
 }

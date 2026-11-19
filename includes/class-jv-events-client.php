@@ -85,6 +85,19 @@ class JV_Events_Client {
 	}
 
 	/**
+	 * Fetches the city the key is bound to (name, slug, logo, time zone).
+	 *
+	 * @return array<string,mixed>|WP_Error Decoded body on success, WP_Error otherwise.
+	 */
+	public function get_city() {
+		$response = $this->request( '/city' );
+		if ( is_wp_error( $response ) ) {
+			return $response;
+		}
+		return $response['body'];
+	}
+
+	/**
 	 * Runs a cheap request to verify the key works.
 	 *
 	 * @return array{total:int,rate_remaining:?int}|WP_Error

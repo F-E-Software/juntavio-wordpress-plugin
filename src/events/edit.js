@@ -5,7 +5,11 @@
  * front end renders (real, cached API data) rather than a re-implementation.
  */
 import { __ } from '@wordpress/i18n';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
+import {
+	useBlockProps,
+	InspectorControls,
+	PanelColorSettings,
+} from '@wordpress/block-editor';
 import {
 	PanelBody,
 	RangeControl,
@@ -14,6 +18,7 @@ import {
 	CheckboxControl,
 	Spinner,
 	Notice,
+	Disabled,
 } from '@wordpress/components';
 import { useState, useEffect } from '@wordpress/element';
 import apiFetch from '@wordpress/api-fetch';
@@ -134,6 +139,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		columns,
 		enableDetail,
 		userFilters,
+		accentColor,
 	} = attributes;
 
 	const blockProps = useBlockProps();
@@ -300,13 +306,34 @@ export default function Edit( { attributes, setAttributes } ) {
 						onChange={ ( on ) => toggleFilter( 'free', on ) }
 					/>
 				</PanelBody>
+				<PanelColorSettings
+					title={ __( 'Accent', 'juntavio-events' ) }
+					initialOpen={ false }
+					colorSettings={ [
+						{
+							label: __(
+								'Badges, chips and buttons',
+								'juntavio-events'
+							),
+							value: accentColor,
+							onChange: ( value ) =>
+								setAttributes( { accentColor: value || '' } ),
+						},
+					] }
+				/>
 			</InspectorControls>
 
 			<div { ...blockProps }>
-				<ServerSideRender
-					block="juntavio/events"
-					attributes={ attributes }
-				/>
+				{ /* Disabled keeps preview links from navigating the editor.
+				Colour, typography and spacing are already applied to this
+				wrapper by useBlockProps, so the preview skips them. */ }
+				<Disabled>
+					<ServerSideRender
+						block="juntavio/events"
+						attributes={ attributes }
+						skipBlockSupportAttributes
+					/>
+				</Disabled>
 			</div>
 		</>
 	);
