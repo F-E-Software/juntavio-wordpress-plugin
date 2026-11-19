@@ -36,7 +36,10 @@ and every other site would inherit the change. The exception is when the user
 is deliberately changing the plugin's defaults.
 
 All tokens, classes, block attributes and shortcode options are listed in
-`references/tokens.md`. Read it before writing CSS.
+`references/tokens.md`. Read it before writing CSS. The event detail page has
+its own tokens, section settings, template overrides and hooks (section 7 of
+that file); use them when the user wants the detail view to look like their
+site's article or event pages.
 
 ## Workflow
 
@@ -113,6 +116,9 @@ visually. Typical mapping:
 | Image crop (square, 4:3, 3:2) | `--jv-image-ratio` |
 | Spacing rhythm | `--jv-gap`, `--jv-card-padding` |
 | Boxes already provided by the layout | Plain style (`is-style-plain`, shortcode `variant="plain"`) |
+| Detail page title decoration (underline, wave) | `--jv-detail-mark: block` plus `--jv-detail-mark-*` (mask for shapes); off by default |
+| Info tables / definition lists on the site | `--jv-facts-bg`, `--jv-facts-divider`, `--jv-facts-label-width` |
+| Detail page structure differs (order, extra rows) | `detailsections`, the `juntavio_events_detail_facts` filter, or a template override |
 
 Use the site's own values rather than inventing new ones. When the site
 exposes a variable (for example `--e-global-color-accent` or

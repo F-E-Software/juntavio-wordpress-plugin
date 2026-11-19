@@ -46,6 +46,11 @@ Juntavio Events shows the upcoming events of your Juntavio city on any page, as 
 * `variant`: `plain` removes the card boxes (borders and background).
 * `accent`: hex colour for badges, active chips and buttons, e.g. `#e11d48`.
 * `class`: extra CSS classes on the wrapper.
+* `listurl`: where the detail page's breadcrumb or back link points.
+* `detailstyle`: `page` (default) or `card`.
+* `detailheading`: `h2` (default) or `h1` for a dedicated event page.
+* `detailback`: `breadcrumb` (default), `link` or `none`.
+* `detailsections`: sections to show, in order: `description,facts,location,organizer,actions`.
 * `cache`: cache duration in seconds for this element (minimum 60). Defaults to the site setting.
 * `detailurl`: open event details on another page that also holds the events element, e.g. `detailurl="/events/"` for a landing page teaser.
 
@@ -74,6 +79,14 @@ Example (Elementor Pro, Advanced > Custom CSS): `selector { --jv-radius: 0; --jv
 
 == Frequently Asked Questions ==
 
+= Which map does the detail page use? =
+
+None by default: visitors get an "Open in maps" link (OpenStreetMap, Google Maps, Apple Maps or your own URL). Under Settings > Juntavio Events you can embed OpenStreetMap or your own map HTML. Embedded maps load only after the visitor clicks "Show map", because loading them sends the visitor's IP address to the map provider.
+
+= Can I change the layout of the detail page? =
+
+Yes. Choose the style, heading level and sections in the block or shortcode, restyle it with `--jv-*` CSS tokens, use the `juntavio_events_detail_*` filters, or copy a template from the plugin's `templates/` folder to `yourtheme/juntavio-events/`.
+
 = Where do I get an API key? =
 
 API keys are created in the admin area of your Juntavio city. The key is bound to one city, so the plugin always shows that city's events.
@@ -89,6 +102,9 @@ Click "Flush cache" under Settings > Juntavio Events. Saving the settings also c
 == Changelog ==
 
 = Unreleased =
+* New event detail page: breadcrumb, title, lead, facts table, location, organizer, calendar file and share links. Page or card style, configurable sections, theme template overrides and filters.
+* Map settings: links only (default), OpenStreetMap or a custom embed, loaded only after the visitor clicks "Show map".
+* Detail pages get the event title in the browser tab, their own canonical URL and schema.org Event data.
 * Per-block cache duration (block "Caching" panel, shortcode `cache`).
 * "Specific date" option in the block editor.
 * Translation template and support for bundled translations.

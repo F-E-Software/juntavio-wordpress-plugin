@@ -28,6 +28,9 @@ require_once JV_EVENTS_DIR . 'includes/class-jv-events-settings.php';
 require_once JV_EVENTS_DIR . 'includes/class-jv-events-client.php';
 require_once JV_EVENTS_DIR . 'includes/class-jv-events-cache.php';
 require_once JV_EVENTS_DIR . 'includes/class-jv-events-render.php';
+require_once JV_EVENTS_DIR . 'includes/class-jv-events-templates.php';
+require_once JV_EVENTS_DIR . 'includes/class-jv-events-map.php';
+require_once JV_EVENTS_DIR . 'includes/class-jv-events-detail.php';
 
 /**
  * Boots the plugin's admin-facing pieces.
@@ -37,6 +40,7 @@ require_once JV_EVENTS_DIR . 'includes/class-jv-events-render.php';
  */
 function juntavio_events_init() {
 	JV_Events_Settings::instance()->register();
+	JV_Events_Detail::register();
 }
 add_action( 'plugins_loaded', 'juntavio_events_init' );
 
@@ -68,6 +72,10 @@ add_action( 'init', 'juntavio_events_register_assets' );
  * `variant` ("plain" drops the card boxes), `class` (extra wrapper classes)
  * `accent` (a hex colour for badges, chips and buttons) and `detailurl`
  * (open event details on another page, e.g. a teaser linking to /events/).
+ * Detail page: `detailstyle` (page|card), `detailheading` (h1|h2),
+ * `detailback` (breadcrumb|link|none), `detailsections` (comma-separated
+ * list of description, facts, location, organizer, actions) and `listurl`
+ * (target of the back link).
  *
  * @param array<string,mixed>|string $atts Shortcode attributes.
  * @return string
@@ -75,23 +83,28 @@ add_action( 'init', 'juntavio_events_register_assets' );
 function juntavio_events_shortcode( $atts ) {
 	$atts = shortcode_atts(
 		array(
-			'limit'      => 6,
-			'categories' => '',
-			'date'       => '',
-			'customdate' => '',
-			'free'       => 'false',
-			'sort'       => 'date',
-			'locale'     => '',
-			'excerpt'    => 0,
-			'image'      => 'true',
-			'columns'    => 3,
-			'detail'     => 'true',
-			'filters'    => '',
-			'variant'    => '',
-			'class'      => '',
-			'accent'     => '',
-			'detailurl'  => '',
-			'cache'      => 0,
+			'limit'          => 6,
+			'categories'     => '',
+			'date'           => '',
+			'customdate'     => '',
+			'free'           => 'false',
+			'sort'           => 'date',
+			'locale'         => '',
+			'excerpt'        => 0,
+			'image'          => 'true',
+			'columns'        => 3,
+			'detail'         => 'true',
+			'filters'        => '',
+			'variant'        => '',
+			'class'          => '',
+			'accent'         => '',
+			'detailurl'      => '',
+			'cache'          => 0,
+			'listurl'        => '',
+			'detailstyle'    => 'page',
+			'detailheading'  => 'h2',
+			'detailback'     => 'breadcrumb',
+			'detailsections' => null,
 		),
 		$atts,
 		'juntavio_events'
@@ -109,21 +122,29 @@ function juntavio_events_shortcode( $atts ) {
 	$columns = max( 1, (int) $atts['columns'] );
 
 	$args = array(
-		'limit'         => (int) $atts['limit'],
-		'categories'    => $atts['categories'],
-		'date'          => $atts['date'],
-		'customDate'    => $atts['customdate'],
-		'free'          => filter_var( $atts['free'], FILTER_VALIDATE_BOOLEAN ),
-		'sort'          => $atts['sort'],
-		'locale'        => $atts['locale'],
-		'excerpt'       => (int) $atts['excerpt'],
-		'show_image'    => filter_var( $atts['image'], FILTER_VALIDATE_BOOLEAN ),
-		'columns'       => $columns,
-		'enable_detail' => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
-		'user_filters'  => $user_filters,
-		'detail_url'    => esc_url_raw( (string) $atts['detailurl'] ),
-		'cache_ttl'     => absint( $atts['cache'] ),
+		'limit'          => (int) $atts['limit'],
+		'categories'     => $atts['categories'],
+		'date'           => $atts['date'],
+		'customDate'     => $atts['customdate'],
+		'free'           => filter_var( $atts['free'], FILTER_VALIDATE_BOOLEAN ),
+		'sort'           => $atts['sort'],
+		'locale'         => $atts['locale'],
+		'excerpt'        => (int) $atts['excerpt'],
+		'show_image'     => filter_var( $atts['image'], FILTER_VALIDATE_BOOLEAN ),
+		'columns'        => $columns,
+		'enable_detail'  => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
+		'user_filters'   => $user_filters,
+		'detail_url'     => esc_url_raw( (string) $atts['detailurl'] ),
+		'cache_ttl'      => absint( $atts['cache'] ),
+		'list_url'       => esc_url_raw( (string) $atts['listurl'] ),
+		'detail_style'   => (string) $atts['detailstyle'],
+		'detail_heading' => (string) $atts['detailheading'],
+		'detail_back'    => (string) $atts['detailback'],
 	);
+
+	if ( null !== $atts['detailsections'] ) {
+		$args['detail_sections'] = array_filter( array_map( 'trim', explode( ',', (string) $atts['detailsections'] ) ) );
+	}
 
 	$inner = JV_Events_Render::cards_html( $args );
 

@@ -16,6 +16,7 @@
 		"assets",
 		"build",
 		"includes",
+		"templates",
 		"languages",
 		"!languages/script-map.json"
 	],

@@ -61,11 +61,18 @@ class JV_Events_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'base_url'  => 'https://juntavio.com/api/public/v1',
-			'api_key'   => '',
-			'cache_ttl' => 720, // 12 minutes; the API itself caches ~10.
-			'locale'    => 'en',
-			'limit'     => 20,
+			'base_url'          => 'https://juntavio.com/api/public/v1',
+			'api_key'           => '',
+			'cache_ttl'         => 720, // 12 minutes; the API itself caches ~10.
+			'locale'            => 'en',
+			'limit'             => 20,
+			// Detail page map: no provider is preselected beyond plain links.
+			'map_mode'          => 'links',
+			'map_link'          => 'osm',
+			'map_link_custom'   => '',
+			'map_embed_custom'  => '',
+			'map_provider_name' => '',
+			'map_consent'       => true,
 		);
 	}
 
@@ -223,6 +230,47 @@ class JV_Events_Settings {
 
 		$limit          = isset( $input['limit'] ) ? absint( $input['limit'] ) : 20;
 		$clean['limit'] = min( 100, max( 1, $limit ) );
+
+		$mode              = isset( $input['map_mode'] ) ? sanitize_key( $input['map_mode'] ) : 'links';
+		$clean['map_mode'] = array_key_exists( $mode, JV_Events_Map::modes() ) ? $mode : 'links';
+
+		$link              = isset( $input['map_link'] ) ? sanitize_key( $input['map_link'] ) : 'osm';
+		$clean['map_link'] = array_key_exists( $link, JV_Events_Map::link_providers() ) ? $link : 'osm';
+
+		// Keep {placeholders} intact: esc_url_raw() would encode the braces.
+		$link_custom              = isset( $input['map_link_custom'] ) ? trim( sanitize_text_field( $input['map_link_custom'] ) ) : '';
+		$clean['map_link_custom'] = preg_match( '#^https?://#i', $link_custom ) ? $link_custom : '';
+
+		$embed = isset( $input['map_embed_custom'] ) ? trim( (string) $input['map_embed_custom'] ) : '';
+		if ( ! current_user_can( 'unfiltered_html' ) ) {
+			// Without unfiltered_html, allow an iframe embed but no scripts.
+			$embed = wp_kses(
+				$embed,
+				array(
+					'iframe' => array(
+						'src'             => true,
+						'title'           => true,
+						'width'           => true,
+						'height'          => true,
+						'style'           => true,
+						'class'           => true,
+						'loading'         => true,
+						'allow'           => true,
+						'allowfullscreen' => true,
+						'referrerpolicy'  => true,
+					),
+					'div'    => array(
+						'class' => true,
+						'id'    => true,
+						'style' => true,
+					),
+				)
+			);
+		}
+		$clean['map_embed_custom'] = $embed;
+
+		$clean['map_provider_name'] = isset( $input['map_provider_name'] ) ? sanitize_text_field( $input['map_provider_name'] ) : '';
+		$clean['map_consent']       = ! empty( $input['map_consent'] );
 
 		// Any settings change should not serve pre-change payloads.
 		self::bump_cache_version();
@@ -457,6 +505,59 @@ class JV_Events_Settings {
 						<td>
 							<input name="<?php echo esc_attr( self::OPTION ); ?>[limit]" id="jv_limit"
 								type="number" min="1" max="100" step="1" class="small-text" value="<?php echo esc_attr( $all['limit'] ); ?>" />
+						</td>
+					</tr>
+				</table>
+
+				<h2><?php esc_html_e( 'Event detail page', 'juntavio-events' ); ?></h2>
+				<p><?php esc_html_e( 'Choose how the location of an event is shown. Embedding a map loads it from a third-party provider, which usually needs consent from your visitors.', 'juntavio-events' ); ?></p>
+				<table class="form-table" role="presentation">
+					<tr>
+						<th scope="row"><label for="jv_map_mode"><?php esc_html_e( 'Map', 'juntavio-events' ); ?></label></th>
+						<td>
+							<select name="<?php echo esc_attr( self::OPTION ); ?>[map_mode]" id="jv_map_mode">
+								<?php foreach ( JV_Events_Map::modes() as $jv_value => $jv_label ) : ?>
+									<option value="<?php echo esc_attr( $jv_value ); ?>" <?php selected( $all['map_mode'], $jv_value ); ?>><?php echo esc_html( $jv_label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Consent', 'juntavio-events' ); ?></th>
+						<td>
+							<label>
+								<input type="checkbox" name="<?php echo esc_attr( self::OPTION ); ?>[map_consent]" value="1" <?php checked( ! empty( $all['map_consent'] ) ); ?> />
+								<?php esc_html_e( 'Load embedded maps only after the visitor clicks "Show map"', 'juntavio-events' ); ?>
+							</label>
+							<p class="description"><?php esc_html_e( 'Turn off only if a consent plugin already blocks the map until visitors agree.', 'juntavio-events' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="jv_map_embed_custom"><?php esc_html_e( 'Custom embed', 'juntavio-events' ); ?></label></th>
+						<td>
+							<textarea name="<?php echo esc_attr( self::OPTION ); ?>[map_embed_custom]" id="jv_map_embed_custom" rows="4" class="large-text code"><?php echo esc_textarea( $all['map_embed_custom'] ); ?></textarea>
+							<p class="description">
+								<?php esc_html_e( 'Used with "Custom embed". HTML for the map, with the placeholders {lat}, {lng}, {name}, {address}, {query} (venue and address) and {query_url} (URL-encoded).', 'juntavio-events' ); ?>
+							</p>
+							<p>
+								<label for="jv_map_provider_name"><?php esc_html_e( 'Provider name shown to visitors', 'juntavio-events' ); ?></label><br />
+								<input type="text" name="<?php echo esc_attr( self::OPTION ); ?>[map_provider_name]" id="jv_map_provider_name" class="regular-text" value="<?php echo esc_attr( $all['map_provider_name'] ); ?>" />
+							</p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="jv_map_link"><?php esc_html_e( '"Open in maps" link', 'juntavio-events' ); ?></label></th>
+						<td>
+							<select name="<?php echo esc_attr( self::OPTION ); ?>[map_link]" id="jv_map_link">
+								<?php foreach ( JV_Events_Map::link_providers() as $jv_value => $jv_label ) : ?>
+									<option value="<?php echo esc_attr( $jv_value ); ?>" <?php selected( $all['map_link'], $jv_value ); ?>><?php echo esc_html( $jv_label ); ?></option>
+								<?php endforeach; ?>
+							</select>
+							<p>
+								<label for="jv_map_link_custom"><?php esc_html_e( 'Custom link URL', 'juntavio-events' ); ?></label><br />
+								<input type="text" name="<?php echo esc_attr( self::OPTION ); ?>[map_link_custom]" id="jv_map_link_custom" class="large-text code" placeholder="https://maps.example.org/?lat={lat}&amp;lon={lng}" value="<?php echo esc_attr( $all['map_link_custom'] ); ?>" />
+							</p>
+							<p class="description"><?php esc_html_e( 'Placeholders: {lat}, {lng}, {name}, {address}, {query}. Values are URL-encoded.', 'juntavio-events' ); ?></p>
 						</td>
 					</tr>
 				</table>

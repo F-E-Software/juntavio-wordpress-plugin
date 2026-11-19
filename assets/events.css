@@ -363,39 +363,127 @@
 	outline-offset: 2px;
 }
 
-/* -------------------------------------------------------------------------
- * Single-event detail view
- * ---------------------------------------------------------------------- */
-
-.jv-events .jv-events__back {
-	margin: 0 0 1em;
-	font-size: 0.9375em;
+/* Secondary (outline) buttons: Show map, Add to calendar, Share. */
+.jv-events .jv-events__button--secondary,
+.jv-events .jv-events__button--secondary:hover,
+.jv-events .jv-events__button--secondary:focus,
+.jv-events .jv-events__button--secondary:visited {
+	background: transparent;
+	box-shadow: inset 0 0 0 1px color-mix(in srgb, currentcolor 40%, transparent);
+	color: inherit;
 }
 
+.jv-events [hidden] {
+	display: none;
+}
+
+/* -------------------------------------------------------------------------
+ * Single-event detail view
+ *
+ * "page" (default): content sits directly on the page, city-portal style:
+ * breadcrumb, title, lead, image beside the text, facts
+ * table, location, organizer, actions. "card": the same inside a box.
+ *
+ * Tokens: --jv-detail-width, --jv-detail-title-size, --jv-detail-lead-size,
+ * --jv-detail-mark (opt-in) and --jv-detail-mark-color/-width/-height/-mask,
+ * --jv-section-title-size,
+ * --jv-facts-bg, --jv-facts-divider, --jv-facts-label-width, --jv-map-height.
+ * ---------------------------------------------------------------------- */
+
 .jv-events .jv-events__detail {
-	max-width: var(--jv-detail-width, 48rem);
+	display: flex;
+	flex-direction: column;
+	gap: 1.75em;
+	max-width: var(--jv-detail-width, 56rem);
 	margin: 0 auto;
-	overflow: hidden;
+	container-type: inline-size;
+}
+
+.jv-events .jv-events__detail--card {
+	padding: calc(var(--_jv-padding) * 1.75);
 	border: 1px solid var(--_jv-border);
 	border-radius: var(--_jv-radius);
 	background: var(--_jv-surface);
 }
 
-.jv-events .jv-events__detail-media {
-	max-height: 26rem;
-	overflow: hidden;
-	background: color-mix(in srgb, currentcolor 6%, transparent);
+.jv-events .jv-events__back {
+	margin: 0;
+	font-size: 0.9375em;
 }
 
-.jv-events .jv-events__detail-body {
+.jv-events .jv-events__breadcrumb ol {
 	display: flex;
-	flex-direction: column;
-	gap: 0.6em;
-	padding: calc(var(--_jv-padding) * 1.5);
+	flex-wrap: wrap;
+	gap: 0.25em 0.5em;
+	margin: 0;
+	padding: 0;
+	font-size: 0.9em;
+	list-style: none;
+}
+
+.jv-events .jv-events__breadcrumb li {
+	margin: 0;
+}
+
+.jv-events .jv-events__breadcrumb li + li::before {
+	content: "/";
+	margin-right: 0.5em;
+	opacity: 0.6;
+}
+
+.jv-events .jv-events__breadcrumb a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+.jv-events .jv-events__header {
+	margin: 0;
 }
 
 .jv-events .jv-events__detail .jv-events__title {
-	font-size: var(--jv-detail-title-size, 1.6em);
+	margin: 0;
+	font-size: var(--jv-detail-title-size, clamp(1.75em, 1.2em + 2.4vw, 2.75em));
+	line-height: 1.15;
+}
+
+/* Optional accent mark under the title, off by default. Turn it on with
+   --jv-detail-mark: block; give it a shape (e.g. a wave) with
+   --jv-detail-mark-mask: url("wave.svg"). */
+.jv-events .jv-events__mark {
+	display: var(--jv-detail-mark, none);
+	width: var(--jv-detail-mark-width, 3.5em);
+	height: var(--jv-detail-mark-height, 0.3em);
+	margin-top: 0.6em;
+	border-radius: 999px;
+	background: var(--jv-detail-mark-color, var(--_jv-accent));
+	mask-image: var(--jv-detail-mark-mask, none);
+	mask-repeat: no-repeat;
+	mask-size: 100% 100%;
+}
+
+.jv-events .jv-events__section {
+	margin: 0;
+}
+
+.jv-events .jv-events__lead {
+	margin: 0 0 1.25em;
+	font-size: var(--jv-detail-lead-size, 1.2em);
+	line-height: 1.5;
+}
+
+.jv-events .jv-events__content.has-media {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 18em), 1fr));
+	gap: 1.5em;
+	align-items: start;
+}
+
+.jv-events .jv-events__detail-media {
+	margin: 0;
+	overflow: hidden;
+	border-radius: var(--_jv-radius);
+	background: color-mix(in srgb, currentcolor 6%, transparent);
 }
 
 .jv-events .jv-events__description {
@@ -410,13 +498,117 @@
 	margin-bottom: 0;
 }
 
-.jv-events .jv-events__cta {
-	margin: 0.5em 0 0;
+.jv-events .jv-events__section-title {
+	margin: 0 0 0.6em;
+	font-size: var(--jv-section-title-size, 1.5em);
+	line-height: 1.2;
 }
 
+/* Facts table: label/value rows on a tint with a divider under each row. */
+.jv-events .jv-events__facts {
+	margin: 0;
+	padding: 0;
+}
+
+.jv-events .jv-events__fact {
+	display: grid;
+	grid-template-columns: minmax(0, var(--jv-facts-label-width, 14em)) minmax(0, 1fr);
+	gap: 0.35em 1.5em;
+	margin: 0;
+	padding: 0.95em 1.25em;
+	border-bottom: 1px solid var(--jv-facts-divider, color-mix(in srgb, currentcolor 55%, transparent));
+	background: var(--jv-facts-bg, color-mix(in srgb, currentcolor 5%, transparent));
+}
+
+.jv-events .jv-events__fact dt {
+	margin: 0;
+	font-weight: 600;
+}
+
+.jv-events .jv-events__fact dd {
+	margin: 0;
+}
+
+.jv-events .jv-events__fact a {
+	color: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+}
+
+@container (max-width: 34em) {
+
+	.jv-events .jv-events__fact {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* Map: embed area with an optional click-to-load placeholder. */
 .jv-events .jv-events__map {
-	margin-left: 0.4em;
-	font-size: 0.875em;
+	position: relative;
+	width: 100%;
+	max-height: var(--jv-map-height, 24rem);
+	aspect-ratio: 16 / 9;
+	overflow: hidden;
+	border-radius: var(--_jv-radius) var(--_jv-radius) 0 0;
+	background: color-mix(in srgb, currentcolor 6%, transparent);
+}
+
+.jv-events .jv-events__map iframe,
+.jv-events .jv-events__map-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+}
+
+.jv-events .jv-events__map-consent {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.75em;
+	padding: 1.5em;
+	text-align: center;
+}
+
+.jv-events .jv-events__map-consent p {
+	max-width: 32em;
+	margin: 0;
+	font-size: 0.9em;
+}
+
+/* Actions: event website, calendar file, share. */
+.jv-events .jv-events__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.75em;
+}
+
+.jv-events .jv-events__share {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.4em 1em;
+	margin: 1em 0 0;
+	font-size: 0.9em;
+}
+
+.jv-events .jv-events__share-label {
+	font-weight: 600;
+}
+
+.jv-events .jv-events__share-link,
+.jv-events button.jv-events__share-link {
+	padding: 0;
+	border: 0;
+	background: none;
+	color: inherit;
+	font: inherit;
+	text-decoration: underline;
+	text-underline-offset: 0.2em;
+	cursor: pointer;
 }
 
 /* -------------------------------------------------------------------------
@@ -444,20 +636,17 @@
  * provide their own boxes. Block: Styles > Plain. Shortcode: variant="plain".
  * ---------------------------------------------------------------------- */
 
-.is-style-plain .jv-events__card,
-.is-style-plain .jv-events__detail {
+.is-style-plain .jv-events__card {
 	border: 0;
 	border-radius: 0;
 	background: transparent;
 }
 
-.is-style-plain .jv-events__media,
-.is-style-plain .jv-events__detail-media {
+.is-style-plain .jv-events__media {
 	border-radius: var(--_jv-radius);
 }
 
-.is-style-plain .jv-events__body,
-.is-style-plain .jv-events__detail-body {
+.is-style-plain .jv-events__body {
 	padding-right: 0;
 	padding-left: 0;
 }

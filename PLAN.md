@@ -110,6 +110,18 @@ juntavio-events/
    - ✅ `uninstall.php` deletes the options, the notice and cached transients
      (all sites on multisite).
 4. **Optional** — single-event detail view (`/events/{id}`). ✅ Done.
+6. **Detail page** (city-portal layout, modelled on emmerich.de). ✅ Done.
+   - Sections as templates (`templates/detail/*.php`), overridable from
+     `yourtheme/juntavio-events/`; filters for sections, facts, view model,
+     map markup, share links and JSON-LD.
+   - Page or card style, h1/h2 title, breadcrumb/back link/none, section
+     list; `detailurl` + `listurl` for a dedicated event page.
+   - Map: links only (default), OpenStreetMap or custom embed, click-to-load
+     consent; configurable "Open in maps" provider.
+   - Calendar (.ics), share links, document title, canonical URL,
+     schema.org Event.
+   - API gaps: organizer phone/email/address and multiple categories are not
+     in the public API.
 5. **Release:** GitHub Actions workflow (`.github/workflows/release.yml`)
    lints, builds and zips the plugin; a `v*` tag publishes a GitHub Release
    with `juntavio-events.zip`. ✅ Done.

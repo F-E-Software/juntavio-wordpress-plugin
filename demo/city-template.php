@@ -471,9 +471,10 @@ function jv_demo_footer( $city, $home_url, $events_url ) {
  * @param string            $home_url   Landing page URL.
  * @param string            $events_url Events page URL.
  * @param array<string,int> $stats      Live numbers from the API.
+ * @param string            $detail_url Event detail page URL.
  * @return array<int,array>
  */
-function jv_demo_landing( $city, $home_url, $events_url, array $stats ) {
+function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_url ) {
 	$white      = array( '__globals__' => array( 'title_color' => jv_demo_color( 'jvwhite' ) ) );
 	$white_text = array(
 		'typography_typography'  => 'custom',
@@ -650,7 +651,7 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats ) {
 			),
 			jv_demo_widget(
 				'shortcode',
-				array( 'shortcode' => '[juntavio_events limit="3" columns="3" excerpt="120" detailurl="' . esc_url( $events_url ) . '"]' )
+				array( 'shortcode' => '[juntavio_events limit="3" columns="3" excerpt="120" detailurl="' . esc_url( $detail_url ) . '"]' )
 			),
 		)
 	);
@@ -739,9 +740,10 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats ) {
  * @param string $city       City name.
  * @param string $home_url   Landing page URL.
  * @param string $events_url Events page URL.
+ * @param string $detail_url Event detail page URL.
  * @return array<int,array>
  */
-function jv_demo_events_page( $city, $home_url, $events_url ) {
+function jv_demo_events_page( $city, $home_url, $events_url, $detail_url ) {
 	$hero = jv_demo_container(
 		array(
 			'html_tag'                  => 'section',
@@ -783,7 +785,7 @@ function jv_demo_events_page( $city, $home_url, $events_url ) {
 		array(
 			jv_demo_widget(
 				'shortcode',
-				array( 'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" filters="categories,date,free"]' )
+				array( 'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" filters="categories,date,free" detailurl="' . esc_url( $detail_url ) . '"]' )
 			),
 		)
 	);
@@ -792,6 +794,42 @@ function jv_demo_events_page( $city, $home_url, $events_url ) {
 		jv_demo_header( $city, $home_url, $events_url ),
 		$hero,
 		$listing,
+		jv_demo_footer( $city, $home_url, $events_url ),
+	);
+}
+
+/**
+ * The event detail page: header, the detail view (event title as the
+ * page's h1, breadcrumb back to the events page) and footer.
+ *
+ * @param string $city       City name.
+ * @param string $home_url   Landing page URL.
+ * @param string $events_url Events page URL.
+ * @param string $detail_url This page's URL.
+ * @return array<int,array>
+ */
+function jv_demo_event_page( $city, $home_url, $events_url, $detail_url ) {
+	$detail = jv_demo_container(
+		array(
+			'html_tag'       => 'main',
+			'content_width'  => 'boxed',
+			'flex_direction' => 'column',
+			'padding'        => jv_demo_box( 56, 24, 96 ),
+			'padding_mobile' => jv_demo_box( 32, 20, 64 ),
+		),
+		array(
+			jv_demo_widget(
+				'shortcode',
+				array(
+					'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" detailheading="h1" listurl="' . esc_url( $events_url ) . '" detailurl="' . esc_url( $detail_url ) . '"]',
+				)
+			),
+		)
+	);
+
+	return array(
+		jv_demo_header( $city, $home_url, $events_url ),
+		$detail,
 		jv_demo_footer( $city, $home_url, $events_url ),
 	);
 }
@@ -1035,11 +1073,14 @@ jv_demo_kit( $jv_city );
 
 $jv_home_id   = jv_demo_upsert_page( 'home', 'Home' );
 $jv_events_id = jv_demo_upsert_page( 'events', 'Events' );
+$jv_detail_id = jv_demo_upsert_page( 'event', 'Event' );
 $jv_home_url  = get_permalink( $jv_home_id );
 $jv_event_url = get_permalink( $jv_events_id );
+$jv_detail    = get_permalink( $jv_detail_id );
 
-jv_demo_save_elementor( $jv_home_id, jv_demo_landing( $jv_city, home_url( '/' ), $jv_event_url, $jv_stats ) );
-jv_demo_save_elementor( $jv_events_id, jv_demo_events_page( $jv_city, home_url( '/' ), $jv_event_url ) );
+jv_demo_save_elementor( $jv_home_id, jv_demo_landing( $jv_city, home_url( '/' ), $jv_event_url, $jv_stats, $jv_detail ) );
+jv_demo_save_elementor( $jv_events_id, jv_demo_events_page( $jv_city, home_url( '/' ), $jv_event_url, $jv_detail ) );
+jv_demo_save_elementor( $jv_detail_id, jv_demo_event_page( $jv_city, home_url( '/' ), $jv_event_url, $jv_detail ) );
 
 update_option( 'show_on_front', 'page' );
 update_option( 'page_on_front', $jv_home_id );
@@ -1055,6 +1096,10 @@ wp_update_custom_css_post(
 	. "\t--jv-border-color: rgba(18, 52, 59, 0.1);\n"
 	. "\t--jv-card-padding: 1.25em;\n"
 	. "\t--jv-image-ratio: 3 / 2;\n"
+	. "\n"
+	. "\t/* Detail page: tinted facts rows. */\n"
+	. "\t--jv-facts-bg: #eef3f2;\n"
+	. "\t--jv-facts-divider: #12343b;\n"
 	. "}\n"
 );
 
@@ -1062,9 +1107,10 @@ wp_update_custom_css_post(
 
 WP_CLI::success(
 	sprintf(
-		'City template for %s is ready: %s (landing) and %s (events).',
+		'City template for %s is ready: %s (landing), %s (events) and %s (event detail).',
 		$jv_city,
 		home_url( '/' ),
-		$jv_event_url
+		$jv_event_url,
+		$jv_detail
 	)
 );

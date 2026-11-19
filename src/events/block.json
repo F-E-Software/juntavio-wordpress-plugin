@@ -50,7 +50,13 @@
 			"default": []
 		},
 		"accentColor": { "type": "string", "default": "" },
-		"cacheTtl": { "type": "number", "default": 0 }
+		"cacheTtl": { "type": "number", "default": 0 },
+		"detailUrl": { "type": "string", "default": "" },
+		"listUrl": { "type": "string", "default": "" },
+		"detailStyle": { "type": "string", "default": "page" },
+		"detailHeading": { "type": "string", "default": "h2" },
+		"detailBack": { "type": "string", "default": "breadcrumb" },
+		"detailSections": { "type": "array", "items": { "type": "string" } }
 	},
 	"textdomain": "juntavio-events",
 	"editorScript": "file:./index.js",

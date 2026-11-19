@@ -47,8 +47,11 @@ class JV_Events_Render {
 		if ( $enable_detail ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display selector, no state change.
 			$requested = isset( $_GET['jv_event'] ) ? sanitize_text_field( wp_unslash( $_GET['jv_event'] ) ) : '';
+			if ( '__preview' === $requested ) {
+				$requested = self::preview_event_id( $args );
+			}
 			if ( '' !== $requested ) {
-				return self::detail_html( $requested, $args );
+				return JV_Events_Detail::render( $requested, $args );
 			}
 		}
 
@@ -224,7 +227,7 @@ class JV_Events_Render {
 	 * @param string $locale Locale for the titles.
 	 * @return array<int,string>
 	 */
-	private static function category_map( $locale ) {
+	public static function category_map( $locale ) {
 		$data = JV_Events_Cache::get_categories( $locale );
 		if ( is_wp_error( $data ) ) {
 			return array();
@@ -399,7 +402,7 @@ class JV_Events_Render {
 	 * @param string $message Message to show to admins.
 	 * @return string
 	 */
-	private static function admin_notice( $message ) {
+	public static function admin_notice( $message ) {
 		if ( current_user_can( 'manage_options' ) ) {
 			return '<p class="jv-events__notice">' . esc_html( $message ) . '</p>';
 		}
@@ -412,7 +415,7 @@ class JV_Events_Render {
 	 * @param array<string,mixed> $args Display arguments.
 	 * @return int|null Seconds (at least 60), or null.
 	 */
-	private static function cache_ttl( array $args ) {
+	public static function cache_ttl( array $args ) {
 		$ttl = isset( $args['cache_ttl'] ) ? (int) $args['cache_ttl'] : 0;
 		return $ttl > 0 ? max( 60, $ttl ) : null;
 	}
@@ -423,143 +426,29 @@ class JV_Events_Render {
 	 * @param array<string,mixed> $args Display arguments.
 	 * @return string
 	 */
-	private static function resolve_locale( array $args ) {
+	public static function resolve_locale( array $args ) {
 		$locale = ! empty( $args['locale'] ) ? (string) $args['locale'] : (string) JV_Events_Settings::get( 'locale' );
 		$locale = preg_replace( '/[^a-zA-Z_-]/', '', $locale );
 		return '' !== $locale ? $locale : 'en';
 	}
 
 	/**
-	 * Renders the single-event detail view for a requested id.
+	 * The first event of the element's query, for the editor's detail preview.
 	 *
-	 * @param string              $id   Event id from the `jv_event` query var.
+	 * Only answers block editor preview requests from users who can edit
+	 * posts; everyone else gets ''.
+	 *
 	 * @param array<string,mixed> $args Display arguments.
-	 * @return string
+	 * @return string Event id, or ''.
 	 */
-	private static function detail_html( $id, array $args ) {
-		$locale = self::resolve_locale( $args );
-		$data   = JV_Events_Cache::get_event( $id, $locale, self::cache_ttl( $args ) );
-		$back   = self::back_link();
-
-		if ( is_wp_error( $data ) ) {
-			$error_data = $data->get_error_data();
-			$status     = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 0;
-			if ( 404 === $status ) {
-				return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'juntavio-events' ) . '</p>';
-			}
-			return $back . self::admin_notice(
-				sprintf(
-					/* translators: %s: error message from the API. */
-					__( 'Juntavio Events could not load this event: %s', 'juntavio-events' ),
-					$data->get_error_message()
-				)
-			);
+	private static function preview_event_id( array $args ) {
+		if ( ! ( defined( 'REST_REQUEST' ) && REST_REQUEST ) || ! current_user_can( 'edit_posts' ) ) {
+			return '';
 		}
-
-		$event = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
-		if ( empty( $event ) ) {
-			return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'juntavio-events' ) . '</p>';
-		}
-
-		$category_map = self::category_map( $locale );
-		return $back . self::detail_card( $event, $args, $category_map );
-	}
-
-	/**
-	 * Builds the "back to events" link (the current URL without `jv_event`).
-	 *
-	 * @return string
-	 */
-	private static function back_link() {
-		return '<p class="jv-events__back"><a href="' . esc_url( remove_query_arg( 'jv_event' ) ) . '">'
-			. esc_html__( '← Back to events', 'juntavio-events' ) . '</a></p>';
-	}
-
-	/**
-	 * Renders the full detail card for a single event.
-	 *
-	 * @param array<string,mixed> $event        The event from the detail endpoint.
-	 * @param array<string,mixed> $args         Display arguments.
-	 * @param array<int,string>   $category_map Category id => title lookup.
-	 * @return string
-	 */
-	private static function detail_card( array $event, array $args, array $category_map = array() ) {
-		$title       = isset( $event['title'] ) ? (string) $event['title'] : '';
-		$image       = isset( $event['image'] ) ? (string) $event['image'] : '';
-		$location    = isset( $event['location'] ) ? (string) $event['location'] : '';
-		$address     = isset( $event['address'] ) ? (string) $event['address'] : '';
-		$is_free     = ! empty( $event['isFree'] );
-		$external    = isset( $event['externalLink'] ) ? (string) $event['externalLink'] : '';
-		$lat         = isset( $event['lat'] ) ? $event['lat'] : null;
-		$lng         = isset( $event['lng'] ) ? $event['lng'] : null;
-		$desc_html   = isset( $event['descriptionHtml'] ) ? (string) $event['descriptionHtml'] : '';
-		$show_image  = ! isset( $args['show_image'] ) || ! empty( $args['show_image'] );
-		$when        = self::format_when( $event );
-		$category_id = isset( $event['categoryId'] ) ? (int) $event['categoryId'] : 0;
-		$category    = ( $category_id && isset( $category_map[ $category_id ] ) ) ? $category_map[ $category_id ] : '';
-
-		$html = '<article class="jv-events__detail">';
-
-		if ( $show_image && '' !== $image ) {
-			$html .= sprintf(
-				'<div class="jv-events__detail-media"><img src="%1$s" alt="%2$s" /></div>',
-				esc_url( $image ),
-				esc_attr( $title )
-			);
-		}
-
-		$html .= '<div class="jv-events__detail-body">';
-
-		$pills = array();
-		if ( '' !== $category ) {
-			$pills[] = '<span class="jv-events__category">' . esc_html( $category ) . '</span>';
-		}
-		if ( $is_free ) {
-			$pills[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'juntavio-events' ) . '</span>';
-		}
-		if ( ! empty( $pills ) ) {
-			$html .= '<p class="jv-events__meta">' . implode( ' ', $pills ) . '</p>';
-		}
-
-		if ( '' !== $when ) {
-			$html .= '<p class="jv-events__date">' . esc_html( $when ) . '</p>';
-		}
-
-		if ( '' !== $title ) {
-			$html .= '<h2 class="jv-events__title">' . esc_html( $title ) . '</h2>';
-		}
-
-		$location_line = trim( $location . ( '' !== $location && '' !== $address ? ', ' : '' ) . $address );
-		if ( '' !== $location_line ) {
-			$html .= '<p class="jv-events__location">' . esc_html( $location_line );
-			if ( is_numeric( $lat ) && is_numeric( $lng ) ) {
-				$map_url = add_query_arg(
-					array(
-						'mlat' => $lat,
-						'mlon' => $lng,
-					),
-					'https://www.openstreetmap.org/'
-				);
-				$html   .= ' <a class="jv-events__map" href="' . esc_url( $map_url ) . '" target="_blank" rel="noopener noreferrer">'
-					. esc_html__( 'View map', 'juntavio-events' ) . '</a>';
-			}
-			$html .= '</p>';
-		}
-
-		if ( '' !== $desc_html ) {
-			$html .= '<div class="jv-events__description">'
-				. wp_kses( $desc_html, self::allowed_description_html(), array( 'http', 'https', 'mailto', 'tel' ) )
-				. '</div>';
-		}
-
-		if ( '' !== $external ) {
-			$html .= '<p class="jv-events__cta"><a class="jv-events__external jv-events__button" href="' . esc_url( $external ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Visit event page', 'juntavio-events' ) . '</a></p>';
-		}
-
-		$html .= '</div></article>';
-
-		return $html;
+		$params          = self::build_params( $args );
+		$params['limit'] = 1;
+		$data            = JV_Events_Cache::get_events( $params, self::cache_ttl( $args ) );
+		return ( ! is_wp_error( $data ) && ! empty( $data['data'][0]['id'] ) ) ? (string) $data['data'][0]['id'] : '';
 	}
 
 	/**
@@ -571,7 +460,7 @@ class JV_Events_Render {
 	 *
 	 * @return array<string,array<string,bool>>
 	 */
-	private static function allowed_description_html() {
+	public static function allowed_description_html() {
 		$allowed = array();
 		$tags    = array(
 			'p',

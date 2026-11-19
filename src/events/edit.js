@@ -27,6 +27,23 @@ import ServerSideRender from '@wordpress/server-side-render';
 
 import './editor.scss';
 
+const DETAIL_SECTIONS = [
+	{
+		key: 'description',
+		label: __( 'Description and image', 'juntavio-events' ),
+	},
+	{
+		key: 'facts',
+		label: __( 'Facts (date, category, admission)', 'juntavio-events' ),
+	},
+	{ key: 'location', label: __( 'Location and map', 'juntavio-events' ) },
+	{ key: 'organizer', label: __( 'Organizer', 'juntavio-events' ) },
+	{
+		key: 'actions',
+		label: __( 'Calendar, website and share', 'juntavio-events' ),
+	},
+];
+
 const DATE_OPTIONS = [
 	{ label: __( 'Any date', 'juntavio-events' ), value: '' },
 	{ label: __( 'Today', 'juntavio-events' ), value: 'today' },
@@ -144,9 +161,29 @@ export default function Edit( { attributes, setAttributes } ) {
 		userFilters,
 		accentColor,
 		cacheTtl,
+		detailUrl,
+		listUrl,
+		detailStyle,
+		detailHeading,
+		detailBack,
+		detailSections,
 	} = attributes;
 
 	const blockProps = useBlockProps();
+
+	// Editor-only: show the detail view of the first matching event.
+	const [ previewDetail, setPreviewDetail ] = useState( false );
+
+	const enabledSections = Array.isArray( detailSections )
+		? detailSections
+		: DETAIL_SECTIONS.map( ( section ) => section.key );
+
+	const toggleSection = ( key, on ) => {
+		const next = DETAIL_SECTIONS.map( ( section ) => section.key ).filter(
+			( name ) => ( name === key ? on : enabledSections.includes( name ) )
+		);
+		setAttributes( { detailSections: next } );
+	};
 
 	const toggleFilter = ( key, on ) => {
 		const next = new Set( userFilters );
@@ -328,6 +365,137 @@ export default function Edit( { attributes, setAttributes } ) {
 						onChange={ ( on ) => toggleFilter( 'free', on ) }
 					/>
 				</PanelBody>
+				{ enableDetail && (
+					<PanelBody
+						title={ __( 'Detail page', 'juntavio-events' ) }
+						initialOpen={ false }
+					>
+						<ToggleControl
+							label={ __(
+								'Preview the detail page here',
+								'juntavio-events'
+							) }
+							help={ __(
+								'Editor only. Shows the first matching event.',
+								'juntavio-events'
+							) }
+							checked={ previewDetail }
+							onChange={ setPreviewDetail }
+						/>
+						<SelectControl
+							label={ __( 'Style', 'juntavio-events' ) }
+							value={ detailStyle }
+							options={ [
+								{
+									label: __(
+										'Page (no box)',
+										'juntavio-events'
+									),
+									value: 'page',
+								},
+								{
+									label: __( 'Card', 'juntavio-events' ),
+									value: 'card',
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { detailStyle: value } )
+							}
+						/>
+						<SelectControl
+							label={ __( 'Title heading', 'juntavio-events' ) }
+							value={ detailHeading }
+							options={ [
+								{
+									label: __(
+										'H1 (page of its own)',
+										'juntavio-events'
+									),
+									value: 'h1',
+								},
+								{
+									label: __(
+										'H2 (below a page title)',
+										'juntavio-events'
+									),
+									value: 'h2',
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { detailHeading: value } )
+							}
+						/>
+						<SelectControl
+							label={ __( 'Back navigation', 'juntavio-events' ) }
+							value={ detailBack }
+							options={ [
+								{
+									label: __(
+										'Breadcrumb',
+										'juntavio-events'
+									),
+									value: 'breadcrumb',
+								},
+								{
+									label: __( 'Back link', 'juntavio-events' ),
+									value: 'link',
+								},
+								{
+									label: __( 'None', 'juntavio-events' ),
+									value: 'none',
+								},
+							] }
+							onChange={ ( value ) =>
+								setAttributes( { detailBack: value } )
+							}
+						/>
+						<p className="jv-events-help">
+							{ __( 'Sections', 'juntavio-events' ) }
+						</p>
+						{ DETAIL_SECTIONS.map( ( section ) => (
+							<CheckboxControl
+								key={ section.key }
+								label={ section.label }
+								checked={ enabledSections.includes(
+									section.key
+								) }
+								onChange={ ( on ) =>
+									toggleSection( section.key, on )
+								}
+							/>
+						) ) }
+						<TextControl
+							type="url"
+							label={ __(
+								'Open details on another page',
+								'juntavio-events'
+							) }
+							help={ __(
+								'Optional. URL of a page that also holds an events block, e.g. a dedicated event page.',
+								'juntavio-events'
+							) }
+							value={ detailUrl }
+							onChange={ ( value ) =>
+								setAttributes( { detailUrl: value } )
+							}
+						/>
+						<TextControl
+							type="url"
+							label={ __(
+								'Back link target',
+								'juntavio-events'
+							) }
+							help={ __(
+								'Optional. Where the breadcrumb or back link points. Defaults to this page.',
+								'juntavio-events'
+							) }
+							value={ listUrl }
+							onChange={ ( value ) =>
+								setAttributes( { listUrl: value } )
+							}
+						/>
+					</PanelBody>
+				) }
 				<PanelBody
 					title={ __( 'Caching', 'juntavio-events' ) }
 					initialOpen={ false }
@@ -382,6 +550,11 @@ export default function Edit( { attributes, setAttributes } ) {
 						block="juntavio/events"
 						attributes={ attributes }
 						skipBlockSupportAttributes
+						urlQueryArgs={
+							enableDetail && previewDetail
+								? { jv_event: '__preview' }
+								: undefined
+						}
 					/>
 				</Disabled>
 			</div>

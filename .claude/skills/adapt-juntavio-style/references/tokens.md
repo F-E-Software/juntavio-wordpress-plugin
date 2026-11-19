@@ -12,6 +12,7 @@ file and the code disagree, the code wins; update this file.
 4. Shortcode options
 5. Markup and classes (for targeted overrides)
 6. Specificity rules
+7. Detail page: tokens, sections, templates, hooks, map
 
 ## 1. CSS tokens
 
@@ -32,8 +33,18 @@ what applies when the token is unset.
 | `--jv-card-min-width` | Narrowest a card gets before the grid drops a column | `15em` |
 | `--jv-image-ratio` | Card image aspect ratio, e.g. `1`, `4 / 3`, `3 / 2` | `16 / 9` |
 | `--jv-title-size` | Card title size | `1.125em` |
-| `--jv-detail-title-size` | Detail view title size | `1.6em` |
-| `--jv-detail-width` | Max width of the detail view | `48rem` |
+| `--jv-detail-title-size` | Detail view title size | `clamp(1.75em, 1.2em + 2.4vw, 2.75em)` |
+| `--jv-detail-width` | Max width of the detail view | `56rem` |
+| `--jv-detail-lead-size` | Lead paragraph size | `1.2em` |
+| `--jv-detail-mark` | Shows an accent mark under the detail title when set to `block` | `none` (off) |
+| `--jv-detail-mark-color` | Mark colour | `--jv-accent` chain |
+| `--jv-detail-mark-width` / `-height` | Mark size | `3.5em` / `0.3em` |
+| `--jv-detail-mark-mask` | Mark shape as a CSS mask image (e.g. an SVG wave) | `none` (rounded bar) |
+| `--jv-section-title-size` | "Location" / "Organizer" headings | `1.5em` |
+| `--jv-facts-bg` | Facts row background | 5% tint of the text colour |
+| `--jv-facts-divider` | Line under each facts row | 55% of the text colour |
+| `--jv-facts-label-width` | Label column width (rows stack below ~34em) | `14em` |
+| `--jv-map-height` | Max height of the embedded map | `24rem` |
 | `--jv-title-font` | Title font family (Elementor sites only) | Elementor Primary font |
 | `--jv-title-weight` | Title weight (Elementor sites only) | Elementor Primary weight, then `600` |
 | `--jv-button-font` | Button, chip and pill font (Elementor sites only) | Elementor Accent font |
@@ -117,14 +128,24 @@ Styling-related `[juntavio_events]` attributes:
   p.jv-events__empty               no matching events
   p.jv-events__notice              admin-only error / setup notice
 
-Detail view (?jv_event=<id>):
-  p.jv-events__back > a
-  article.jv-events__detail
-    .jv-events__detail-media > img
-    .jv-events__detail-body
-      p.jv-events__meta (category + badge), p.jv-events__date, h2.jv-events__title,
-      p.jv-events__location (+ a.jv-events__map), .jv-events__description,
-      p.jv-events__cta > a.jv-events__external.jv-events__button
+Detail view (?jv_event=<id>), one template per part (see section 7):
+  article.jv-events__detail.jv-events__detail--page|--card
+    nav.jv-events__breadcrumb > ol > li > a   (or p.jv-events__back > a)
+    header.jv-events__header > h1|h2.jv-events__title + span.jv-events__mark (hidden by default)
+    section.jv-events__section--description
+      p.jv-events__lead
+      .jv-events__content(.has-media) > figure.jv-events__detail-media > img
+                                      + .jv-events__description
+    section.jv-events__section--facts > dl.jv-events__facts
+      > .jv-events__fact.jv-events__fact--date|category|admission > dt + dd
+    section.jv-events__section--location > h2|h3.jv-events__section-title
+      .jv-events__map[data-jv-map] > template + .jv-events__map-consent
+      dl.jv-events__facts (venue, directions > a.jv-events__map-link)
+    section.jv-events__section--organizer > dl.jv-events__facts (name, website, social)
+    section.jv-events__section--actions
+      .jv-events__actions > a.jv-events__button (website), a.jv-events__button--secondary
+        (calendar), button[data-jv-share]
+      p.jv-events__share > a.jv-events__share-link…, button.jv-events__copy
 ```
 
 ## 6. Specificity rules
@@ -138,3 +159,55 @@ Detail view (?jv_event=<id>):
   (0,2,1), which beats Elementor kit link rules (`.elementor-kit-N a`).
 - Avoid `!important`; if it seems necessary, a token is usually the better
   route.
+
+## 7. Detail page
+
+Settings per element (block "Detail page" panel / shortcode):
+
+| Block | Shortcode | Values |
+| --- | --- | --- |
+| Style | `detailstyle` | `page` (default, no box) or `card` |
+| Title heading | `detailheading` | `h2` (default, below a page title) or `h1` (page of its own) |
+| Back navigation | `detailback` | `breadcrumb` (default), `link`, `none` |
+| Sections | `detailsections` | Comma list, in order: `description,facts,location,organizer,actions` |
+| Open details on another page | `detailurl` | URL of a page that also holds an events element |
+| Back link target | `listurl` | URL the breadcrumb/back link points to |
+
+Site settings (Settings > Juntavio Events > Event detail page): map mode
+(links only, OpenStreetMap embed, custom embed template), click-to-load
+consent, provider name, and the "Open in maps" link provider (OpenStreetMap,
+Google, Apple, custom URL). Placeholders: `{lat}`, `{lng}`, `{name}`,
+`{address}`, `{query}`, `{query_url}`.
+
+Template overrides: copy any file from the plugin's `templates/` to
+`yourtheme/juntavio-events/` with the same path (`detail.php`,
+`detail/back.php`, `detail/header.php`, `detail/description.php`,
+`detail/facts.php`, `detail/location.php`, `detail/organizer.php`,
+`detail/actions.php`). Templates receive `$jv` (view model) and `$jv_args`.
+
+Hooks:
+
+| Hook | Use |
+| --- | --- |
+| `juntavio_events_detail_sections` (filter) | Add, remove or reorder sections; a new name loads `detail/<name>.php` |
+| `juntavio_events_detail_facts` (filter) | Add rows: `array( 'key', 'label', 'value_html' )` |
+| `juntavio_events_detail_view` (filter) | Change the view model |
+| `juntavio_events_map_html` (filter) | Return your own map markup (Leaflet, Google, …) |
+| `juntavio_events_map_link` (filter) | Change the "Open in maps" URL |
+| `juntavio_events_share_links` (filter) | Change the share links |
+| `juntavio_events_json_ld` (filter) | Change or disable (`array()`) the schema.org Event data |
+| `juntavio_events_template` (filter) | Point a template name to another file |
+| `juntavio_events_before_detail_section` / `_after_detail_section` (actions) | Output around a section |
+
+Example: an Emmerich-style wave under the title (off by default) and tinted rows.
+
+```css
+.jv-events {
+	--jv-detail-mark: block;
+	--jv-detail-mark-width: 4.5em;
+	--jv-detail-mark-height: 0.75em;
+	--jv-detail-mark-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 12'%3E%3Cpath d='M3 6c4-5 8-5 12 0s8 5 12 0 8-5 12 0 8 5 12 0' fill='none' stroke='%23000' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E");
+	--jv-facts-bg: #eef3f2;
+	--jv-facts-divider: #12343b;
+}
+```

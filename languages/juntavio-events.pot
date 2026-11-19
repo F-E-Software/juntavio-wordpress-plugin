@@ -9,16 +9,16 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T12:59:20+00:00\n"
+"POT-Creation-Date: 2026-11-19T13:45:28+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: juntavio-events\n"
 
 #. Plugin Name of the plugin
 #: juntavio-events.php
-#: includes/class-jv-events-settings.php:155
-#: includes/class-jv-events-settings.php:156
-#: includes/class-jv-events-settings.php:368
+#: includes/class-jv-events-settings.php:162
+#: includes/class-jv-events-settings.php:163
+#: includes/class-jv-events-settings.php:416
 msgid "Juntavio Events"
 msgstr ""
 
@@ -65,316 +65,567 @@ msgstr ""
 msgid "The API responded with status %d."
 msgstr ""
 
+#. translators: %s: error message from the API.
+#: includes/class-jv-events-detail.php:101
+#, php-format
+msgid "Juntavio Events could not load this event: %s"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:296
+#: includes/class-jv-events-render.php:179
+#: src/events/edit.js:212
+#: src/events/edit.js:358
+msgid "Date"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:303
+msgid "Category"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:310
+msgid "Admission"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:311
+#: includes/class-jv-events-render.php:365
+msgid "Free"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:319
+#: templates/detail/location.php:23
+msgid "Location"
+msgstr ""
+
+#. translators: 1: date, 2: time.
+#: includes/class-jv-events-detail.php:357
+#, php-format
+msgid "%1$s, %2$s"
+msgstr ""
+
+#. translators: 1: start, 2: end.
+#: includes/class-jv-events-detail.php:370
+#, php-format
+msgid "%1$s – %2$s"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:451
+msgid "Email"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:498
+msgid "Events"
+msgstr ""
+
+#: includes/class-jv-events-detail.php:542
+msgid "This event could not be found."
+msgstr ""
+
+#: includes/class-jv-events-map.php:53
+msgid "Links only (no embedded map)"
+msgstr ""
+
+#: includes/class-jv-events-map.php:54
+msgid "OpenStreetMap embed"
+msgstr ""
+
+#: includes/class-jv-events-map.php:55
+msgid "Custom embed (HTML template)"
+msgstr ""
+
+#: includes/class-jv-events-map.php:69
+msgid "Custom URL"
+msgstr ""
+
+#: includes/class-jv-events-map.php:144
+msgid "the map provider"
+msgstr ""
+
+#. translators: %s: map provider name, e.g. OpenStreetMap.
+#: includes/class-jv-events-map.php:152
+#, php-format
+msgid "The map is loaded from %s. This sends your IP address to the provider."
+msgstr ""
+
+#: includes/class-jv-events-map.php:157
+msgid "Show map"
+msgstr ""
+
+#. translators: %s: venue or address.
+#: includes/class-jv-events-map.php:185
+#, php-format
+msgid "Map: %s"
+msgstr ""
+
 #: includes/class-jv-events-render.php:40
 msgid "Juntavio Events: add your API key under Settings → Juntavio Events."
 msgstr ""
 
 #. translators: %s: error message from the API.
-#: includes/class-jv-events-render.php:70
+#: includes/class-jv-events-render.php:73
 #, php-format
 msgid "Juntavio Events could not load: %s"
 msgstr ""
 
-#: includes/class-jv-events-render.php:78
+#: includes/class-jv-events-render.php:81
 msgid "No matching events."
 msgstr ""
 
-#: includes/class-jv-events-render.php:165
-#: src/events/edit.js:316
+#: includes/class-jv-events-render.php:168
+#: src/events/edit.js:353
 msgid "Categories"
 msgstr ""
 
-#: includes/class-jv-events-render.php:176
-#: src/events/edit.js:175
-#: src/events/edit.js:321
-msgid "Date"
-msgstr ""
-
-#: includes/class-jv-events-render.php:188
-#: src/events/edit.js:326
+#: includes/class-jv-events-render.php:191
+#: src/events/edit.js:363
 msgid "Free only"
 msgstr ""
 
-#: includes/class-jv-events-render.php:192
+#: includes/class-jv-events-render.php:195
 msgid "Filter"
 msgstr ""
 
-#: includes/class-jv-events-render.php:193
+#: includes/class-jv-events-render.php:196
 msgid "Reset"
 msgstr ""
 
-#: includes/class-jv-events-render.php:206
-#: src/events/edit.js:31
+#: includes/class-jv-events-render.php:209
+#: src/events/edit.js:48
 msgid "Any date"
 msgstr ""
 
-#: includes/class-jv-events-render.php:207
-#: src/events/edit.js:32
+#: includes/class-jv-events-render.php:210
+#: src/events/edit.js:49
 msgid "Today"
 msgstr ""
 
-#: includes/class-jv-events-render.php:208
-#: src/events/edit.js:33
+#: includes/class-jv-events-render.php:211
+#: src/events/edit.js:50
 msgid "Tomorrow"
 msgstr ""
 
-#: includes/class-jv-events-render.php:209
-#: src/events/edit.js:34
+#: includes/class-jv-events-render.php:212
+#: src/events/edit.js:51
 msgid "This week"
 msgstr ""
 
-#: includes/class-jv-events-render.php:210
-#: src/events/edit.js:35
+#: includes/class-jv-events-render.php:213
+#: src/events/edit.js:52
 msgid "This weekend"
 msgstr ""
 
-#: includes/class-jv-events-render.php:211
-#: src/events/edit.js:36
+#: includes/class-jv-events-render.php:214
+#: src/events/edit.js:53
 msgid "Next week"
 msgstr ""
 
-#: includes/class-jv-events-render.php:212
-#: src/events/edit.js:37
+#: includes/class-jv-events-render.php:215
+#: src/events/edit.js:54
 msgid "Next weekend"
 msgstr ""
 
-#: includes/class-jv-events-render.php:213
-#: src/events/edit.js:38
+#: includes/class-jv-events-render.php:216
+#: src/events/edit.js:55
 msgid "This month"
 msgstr ""
 
-#: includes/class-jv-events-render.php:362
-#: includes/class-jv-events-render.php:518
-msgid "Free"
-msgstr ""
-
-#: includes/class-jv-events-render.php:448
-#: includes/class-jv-events-render.php:461
-msgid "This event could not be found."
-msgstr ""
-
-#. translators: %s: error message from the API.
-#: includes/class-jv-events-render.php:453
-#, php-format
-msgid "Juntavio Events could not load this event: %s"
-msgstr ""
-
-#: includes/class-jv-events-render.php:475
-msgid "← Back to events"
-msgstr ""
-
-#: includes/class-jv-events-render.php:544
-msgid "View map"
-msgstr ""
-
-#: includes/class-jv-events-render.php:557
-msgid "Visit event page"
-msgstr ""
-
-#: includes/class-jv-events-settings.php:81
+#: includes/class-jv-events-settings.php:88
 msgid "English"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:82
+#: includes/class-jv-events-settings.php:89
 msgid "Deutsch"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:83
+#: includes/class-jv-events-settings.php:90
 msgid "Nederlands"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:214
+#: includes/class-jv-events-settings.php:221
 msgid "That API key does not look like a Juntavio key (jvk_…). It was not saved."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:259
-#: includes/class-jv-events-settings.php:275
+#: includes/class-jv-events-settings.php:307
+#: includes/class-jv-events-settings.php:323
 msgid "You are not allowed to do this."
 msgstr ""
 
 #. translators: %d: number of events reported by the API.
-#: includes/class-jv-events-settings.php:298
+#: includes/class-jv-events-settings.php:346
 #, php-format
 msgid "Connection OK. The API reports %d event(s) for this key."
 msgstr ""
 
 #. translators: %d: remaining requests in the current rate-limit window.
-#: includes/class-jv-events-settings.php:304
+#: includes/class-jv-events-settings.php:352
 #, php-format
 msgid "Requests remaining this hour: %d."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:375
+#: includes/class-jv-events-settings.php:423
 msgid "API base URL"
 msgstr ""
 
 #. translators: %s: name of the PHP constant.
-#: includes/class-jv-events-settings.php:385
+#: includes/class-jv-events-settings.php:433
 #, php-format
 msgid "Set by the %s constant in wp-config.php."
 msgstr ""
 
 #. translators: %s: default API base URL.
-#: includes/class-jv-events-settings.php:397
+#: includes/class-jv-events-settings.php:445
 #, php-format
 msgid "Default: %s"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:407
+#: includes/class-jv-events-settings.php:455
 msgid "API key"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:416
+#: includes/class-jv-events-settings.php:464
 msgid "A key is saved. Leave blank to keep it, or paste a new one to replace it."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:418
+#: includes/class-jv-events-settings.php:466
 msgid "Paste your Juntavio API key (jvk_…). Stored server-side; never sent to the browser."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:426
-#: src/events/edit.js:339
+#: includes/class-jv-events-settings.php:474
+#: src/events/edit.js:507
 msgid "Cache duration (seconds)"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:432
+#: includes/class-jv-events-settings.php:480
 msgid "How long to reuse a fetched response. Default 720 (12 minutes). Minimum 60."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:438
+#: includes/class-jv-events-settings.php:486
 msgid "Default locale"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:449
+#: includes/class-jv-events-settings.php:497
 msgid "Language used to resolve event and category translations."
 msgstr ""
 
-#: includes/class-jv-events-settings.php:455
+#: includes/class-jv-events-settings.php:503
 msgid "Default number of events"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:467
+#: includes/class-jv-events-settings.php:512
+msgid "Event detail page"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:513
+msgid "Choose how the location of an event is shown. Embedding a map loads it from a third-party provider, which usually needs consent from your visitors."
+msgstr ""
+
+#: includes/class-jv-events-settings.php:516
+msgid "Map"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:526
+msgid "Consent"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:530
+msgid "Load embedded maps only after the visitor clicks \"Show map\""
+msgstr ""
+
+#: includes/class-jv-events-settings.php:532
+msgid "Turn off only if a consent plugin already blocks the map until visitors agree."
+msgstr ""
+
+#: includes/class-jv-events-settings.php:536
+msgid "Custom embed"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:540
+msgid "Used with \"Custom embed\". HTML for the map, with the placeholders {lat}, {lng}, {name}, {address}, {query} (venue and address) and {query_url} (URL-encoded)."
+msgstr ""
+
+#: includes/class-jv-events-settings.php:543
+msgid "Provider name shown to visitors"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:549
+msgid "\"Open in maps\" link"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:557
+msgid "Custom link URL"
+msgstr ""
+
+#: includes/class-jv-events-settings.php:560
+msgid "Placeholders: {lat}, {lng}, {name}, {address}, {query}. Values are URL-encoded."
+msgstr ""
+
+#: includes/class-jv-events-settings.php:568
 msgid "Maintenance"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:470
+#: includes/class-jv-events-settings.php:571
 msgid "Test connection"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:473
+#: includes/class-jv-events-settings.php:574
 msgid "Flush cache"
 msgstr ""
 
-#: includes/class-jv-events-settings.php:502
+#: includes/class-jv-events-settings.php:603
 msgid "Cache flushed."
 msgstr ""
 
-#: juntavio-events.php:194
+#: juntavio-events.php:215
 msgid "Add your API key under Settings → Juntavio Events."
 msgstr ""
 
+#: templates/detail/actions.php:18
+msgid "Visit event page"
+msgstr ""
+
+#: templates/detail/actions.php:21
+msgid "Add to calendar"
+msgstr ""
+
+#: templates/detail/actions.php:23
+msgid "Share"
+msgstr ""
+
+#: templates/detail/actions.php:28
+msgid "Share:"
+msgstr ""
+
+#: templates/detail/actions.php:32
+msgid "Link copied"
+msgstr ""
+
+#: templates/detail/actions.php:32
+msgid "Copy link"
+msgstr ""
+
+#: templates/detail/back.php:21
+msgid "← Back to events"
+msgstr ""
+
+#: templates/detail/back.php:23
+#: src/events/edit.js:433
+msgid "Breadcrumb"
+msgstr ""
+
+#: templates/detail/location.php:32
+msgid "Venue"
+msgstr ""
+
+#: templates/detail/location.php:43
+msgid "Directions"
+msgstr ""
+
+#: templates/detail/location.php:44
+msgid "Open in maps"
+msgstr ""
+
+#: templates/detail/organizer.php:22
+#: src/events/edit.js:40
+msgid "Organizer"
+msgstr ""
+
+#: templates/detail/organizer.php:25
+msgid "Name"
+msgstr ""
+
+#: templates/detail/organizer.php:30
+msgid "Website"
+msgstr ""
+
+#: templates/detail/organizer.php:36
+msgid "Social media"
+msgstr ""
+
+#: src/events/edit.js:33
+msgid "Description and image"
+msgstr ""
+
+#: src/events/edit.js:37
+msgid "Facts (date, category, admission)"
+msgstr ""
+
 #: src/events/edit.js:39
+msgid "Location and map"
+msgstr ""
+
+#: src/events/edit.js:43
+msgid "Calendar, website and share"
+msgstr ""
+
+#: src/events/edit.js:56
 msgid "Specific date"
 msgstr ""
 
-#: src/events/edit.js:76
+#: src/events/edit.js:93
 msgid "Could not load categories."
 msgstr ""
 
-#: src/events/edit.js:117
+#: src/events/edit.js:134
 msgid "No categories available."
 msgstr ""
 
-#: src/events/edit.js:164
+#: src/events/edit.js:201
 msgid "Query"
 msgstr ""
 
-#: src/events/edit.js:166
+#: src/events/edit.js:203
 msgid "Number of events"
 msgstr ""
 
-#: src/events/edit.js:185
+#: src/events/edit.js:222
 msgid "Show events on"
 msgstr ""
 
-#: src/events/edit.js:193
+#: src/events/edit.js:230
 msgid "Pick a day. Until then, events of any date are shown."
 msgstr ""
 
-#: src/events/edit.js:201
+#: src/events/edit.js:238
 msgid "Sort by"
 msgstr ""
 
-#: src/events/edit.js:205
+#: src/events/edit.js:242
 msgid "Soonest first"
 msgstr ""
 
-#: src/events/edit.js:209
+#: src/events/edit.js:246
 msgid "Recently added"
 msgstr ""
 
-#: src/events/edit.js:221
+#: src/events/edit.js:258
 msgid "Filter by category"
 msgstr ""
 
-#: src/events/edit.js:237
+#: src/events/edit.js:274
 msgid "Free events only"
 msgstr ""
 
-#: src/events/edit.js:244
+#: src/events/edit.js:281
 msgid "Locale override"
 msgstr ""
 
-#: src/events/edit.js:248
-#: src/events/edit.js:344
+#: src/events/edit.js:285
+#: src/events/edit.js:512
 msgid "Site default"
 msgstr ""
 
-#: src/events/edit.js:261
+#: src/events/edit.js:298
 msgid "Display"
 msgstr ""
 
-#: src/events/edit.js:265
+#: src/events/edit.js:302
 msgid "Columns"
 msgstr ""
 
-#: src/events/edit.js:274
+#: src/events/edit.js:311
 msgid "Show images"
 msgstr ""
 
-#: src/events/edit.js:281
+#: src/events/edit.js:318
 msgid "Allow detail page"
 msgstr ""
 
-#: src/events/edit.js:282
+#: src/events/edit.js:319
 msgid "When on, cards link to a full event page (needs the events:detail API scope). When off, cards are not clickable and the detail page is disabled."
 msgstr ""
 
-#: src/events/edit.js:292
+#: src/events/edit.js:329
 msgid "Excerpt length (0 = off)"
 msgstr ""
 
-#: src/events/edit.js:306
+#: src/events/edit.js:343
 msgid "Visitor filters"
 msgstr ""
 
-#: src/events/edit.js:310
+#: src/events/edit.js:347
 msgid "Filters shown above the grid so visitors can narrow the events themselves."
 msgstr ""
 
-#: src/events/edit.js:332
+#: src/events/edit.js:370
+msgid "Detail page"
+msgstr ""
+
+#: src/events/edit.js:374
+msgid "Preview the detail page here"
+msgstr ""
+
+#: src/events/edit.js:378
+msgid "Editor only. Shows the first matching event."
+msgstr ""
+
+#: src/events/edit.js:386
+msgid "Style"
+msgstr ""
+
+#: src/events/edit.js:390
+msgid "Page (no box)"
+msgstr ""
+
+#: src/events/edit.js:397
+msgid "Card"
+msgstr ""
+
+#: src/events/edit.js:406
+msgid "Title heading"
+msgstr ""
+
+#: src/events/edit.js:410
+msgid "H1 (page of its own)"
+msgstr ""
+
+#: src/events/edit.js:417
+msgid "H2 (below a page title)"
+msgstr ""
+
+#: src/events/edit.js:429
+msgid "Back navigation"
+msgstr ""
+
+#: src/events/edit.js:440
+msgid "Back link"
+msgstr ""
+
+#: src/events/edit.js:444
+msgid "None"
+msgstr ""
+
+#: src/events/edit.js:453
+msgid "Sections"
+msgstr ""
+
+#: src/events/edit.js:469
+msgid "Open details on another page"
+msgstr ""
+
+#: src/events/edit.js:473
+msgid "Optional. URL of a page that also holds an events block, e.g. a dedicated event page."
+msgstr ""
+
+#: src/events/edit.js:484
+msgid "Back link target"
+msgstr ""
+
+#: src/events/edit.js:488
+msgid "Optional. Where the breadcrumb or back link points. Defaults to this page."
+msgstr ""
+
+#: src/events/edit.js:500
 msgid "Caching"
 msgstr ""
 
-#: src/events/edit.js:353
+#: src/events/edit.js:521
 msgid "How long this block reuses fetched events. Leave empty for the site setting (Settings > Juntavio Events). Minimum 60."
 msgstr ""
 
-#: src/events/edit.js:360
+#: src/events/edit.js:528
 msgid "Accent"
 msgstr ""
 
-#: src/events/edit.js:364
+#: src/events/edit.js:532
 msgid "Badges, chips and buttons"
 msgstr ""
 

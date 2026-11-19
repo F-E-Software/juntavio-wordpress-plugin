@@ -69,7 +69,7 @@ jobs:
           unzip -l juntavio-events.zip
           for f in juntavio-events/juntavio-events.php \
                    juntavio-events/includes/class-jv-events-client.php \
-                   juntavio-events/assets/events.css \
+                   juntavio-events/assets/events.css                    juntavio-events/assets/detail.js                    juntavio-events/templates/detail.php \
                    juntavio-events/build/blocks-manifest.php \
                    juntavio-events/build/events/block.json; do
             unzip -l juntavio-events.zip "$f" > /dev/null || { echo "::error::Missing $f in zip"; exit 1; }

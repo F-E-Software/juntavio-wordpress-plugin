@@ -21,6 +21,7 @@ WordPress page, as a block or with the `[juntavio_events]` shortcode.
 - [Setup](#setup)
 - [Usage](#usage)
 - [Styling](#styling)
+- [Event detail page](#event-detail-page)
 - [Development](#development)
 - [License](#license)
 
@@ -119,6 +120,11 @@ In Elementor, put it in a **Shortcode** widget.
 | `cache` | site setting | Cache duration in seconds for this element (minimum 60) |
 | `detailurl` | current page | Open details on another page, e.g. `/events/` for a teaser on the home page |
 | `filters` | | Visitor filters to show: `categories`, `date`, `free` |
+| `listurl` | current page | Where the detail page's breadcrumb or back link points |
+| `detailstyle` | `page` | `page` (no box) or `card` |
+| `detailheading` | `h2` | `h1` when the detail view is the page's main content |
+| `detailback` | `breadcrumb` | `breadcrumb`, `link` or `none` |
+| `detailsections` | all | Comma-separated, in order: `description,facts,location,organizer,actions` |
 | `variant` | | `plain` removes the card boxes |
 | `accent` | theme accent | Hex colour for badges, chips and buttons, e.g. `#e11d48` |
 | `class` | | Extra CSS classes on the wrapper |
@@ -146,6 +152,57 @@ All tokens, classes and options are listed in
 [`.claude/skills/adapt-juntavio-style/references/tokens.md`](.claude/skills/adapt-juntavio-style/references/tokens.md).
 That folder is also a Claude Code skill: an AI agent working in this repo can
 measure a site and adapt the styling for you.
+
+## Event detail page
+
+Clicking an event opens its detail view: breadcrumb, title, lead paragraph, image beside the description, a facts table (date,
+category, admission), location, organizer, and buttons for the event website,
+**Add to calendar** (an `.ics` file) and sharing (plain links, no tracking
+scripts). The browser tab shows the event title, the canonical URL keeps the
+event id, and schema.org Event data is added for search engines.
+
+**Dedicated detail page (recommended).** Create a page (e.g. `/event/`) with
+an events block or `[juntavio_events detailheading="h1" listurl="/events/"]`,
+and point your listings to it with `detailurl="/event/"` (block: Detail page >
+"Open details on another page"). The event title then is the page's main
+heading, without the listing page's hero above it.
+
+**Customizing, from light to deep:**
+
+1. Block "Detail page" panel or shortcode options: style, heading level, back
+   navigation and which sections show.
+2. CSS tokens such as `--jv-facts-bg`, `--jv-facts-divider` and
+   `--jv-detail-width`, plus an optional accent mark under the title
+   (`--jv-detail-mark: block`, off by default).
+3. Filters: `juntavio_events_detail_sections`, `juntavio_events_detail_facts`,
+   `juntavio_events_detail_view`, `juntavio_events_share_links`,
+   `juntavio_events_json_ld`.
+4. Template overrides: copy a file from `templates/` (e.g.
+   `templates/detail/facts.php`) to `yourtheme/juntavio-events/` with the same
+   path.
+
+The full list is in the
+[token reference](.claude/skills/adapt-juntavio-style/references/tokens.md#7-detail-page).
+
+### Maps
+
+The plugin does not pick a map provider. Under **Settings > Juntavio Events >
+Event detail page**:
+
+| Map setting | What visitors get |
+| --- | --- |
+| Links only (default) | An "Open in maps" link; nothing is loaded from third parties |
+| OpenStreetMap embed | OpenStreetMap's embed in an iframe |
+| Custom embed | Your HTML with `{lat}`, `{lng}`, `{name}`, `{address}`, `{query}`, `{query_url}` placeholders (own tile server, Google Maps with your key, …) |
+
+Embedded maps are click-to-load by default: a placeholder explains that data
+goes to the provider and the map loads only after **Show map**. Turn that off
+if a consent plugin already blocks the map. The "Open in maps" link can point
+to OpenStreetMap, Google Maps, Apple Maps or a custom URL. For full control,
+return your own markup from the `juntavio_events_map_html` filter.
+
+The organizer section shows what the Juntavio API provides: name, website and
+social profiles (no phone, email or address).
 
 ## Development
 
