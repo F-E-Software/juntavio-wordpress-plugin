@@ -70,18 +70,19 @@ class JV_Events_Cache {
 	/**
 	 * Returns a single event by id, from cache when possible.
 	 *
-	 * @param string $id     Event id.
-	 * @param string $locale Locale for translations.
+	 * @param string   $id     Event id.
+	 * @param string   $locale Locale for translations.
+	 * @param int|null $ttl    Override TTL in seconds; null uses the setting.
 	 * @return array<string,mixed>|WP_Error Decoded body, or WP_Error.
 	 */
-	public static function get_event( $id, $locale = 'en' ) {
+	public static function get_event( $id, $locale = 'en', $ttl = null ) {
 		return self::remember(
 			'event',
 			array(
 				'id'     => (string) $id,
 				'locale' => $locale,
 			),
-			(int) JV_Events_Settings::get( 'cache_ttl' ),
+			null === $ttl ? (int) JV_Events_Settings::get( 'cache_ttl' ) : (int) $ttl,
 			static function ( $client, $p ) {
 				return $client->get_event( $p['id'], isset( $p['locale'] ) ? $p['locale'] : 'en' );
 			}
@@ -126,7 +127,10 @@ class JV_Events_Cache {
 		$params = self::normalize( $params );
 		$ttl    = max( 60, (int) $ttl );
 
-		$fresh_key  = self::key( $bucket, $params, 'fresh' );
+		// The fresh copy is keyed by its TTL too, so a block with a short cache
+		// duration never reuses an entry written by one with a longer duration.
+		// The backup copy is shared: any recent data beats an error.
+		$fresh_key  = self::key( $bucket, $params, 'fresh-' . $ttl );
 		$backup_key = self::key( $bucket, $params, 'backup' );
 
 		$fresh = get_transient( $fresh_key );

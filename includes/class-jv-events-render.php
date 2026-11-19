@@ -58,7 +58,7 @@ class JV_Events_Render {
 		$selected     = self::apply_user_filters( $user_filters, $args );
 
 		$params = self::build_params( $args );
-		$data   = JV_Events_Cache::get_events( $params );
+		$data   = JV_Events_Cache::get_events( $params, self::cache_ttl( $args ) );
 
 		$locale       = isset( $params['locale'] ) ? $params['locale'] : 'en';
 		$filters_html = empty( $user_filters ) ? '' : self::filter_bar( $user_filters, $selected, $locale );
@@ -272,9 +272,15 @@ class JV_Events_Render {
 			'custom_date',
 		);
 		if ( ! empty( $args['date'] ) && in_array( $args['date'], $presets, true ) ) {
-			$params['date'] = $args['date'];
-			if ( 'custom_date' === $args['date'] && ! empty( $args['customDate'] ) ) {
-				$params['customDate'] = preg_replace( '/[^0-9-]/', '', (string) $args['customDate'] );
+			if ( 'custom_date' === $args['date'] ) {
+				// Only send a custom date the API can use; without one, show all dates.
+				$day = isset( $args['customDate'] ) ? (string) $args['customDate'] : '';
+				if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) ) {
+					$params['date']       = 'custom_date';
+					$params['customDate'] = $day;
+				}
+			} else {
+				$params['date'] = $args['date'];
 			}
 		}
 
@@ -401,6 +407,17 @@ class JV_Events_Render {
 	}
 
 	/**
+	 * The element's own cache duration, or null for the site setting.
+	 *
+	 * @param array<string,mixed> $args Display arguments.
+	 * @return int|null Seconds (at least 60), or null.
+	 */
+	private static function cache_ttl( array $args ) {
+		$ttl = isset( $args['cache_ttl'] ) ? (int) $args['cache_ttl'] : 0;
+		return $ttl > 0 ? max( 60, $ttl ) : null;
+	}
+
+	/**
 	 * Resolves the effective locale: the block/shortcode override, else the setting.
 	 *
 	 * @param array<string,mixed> $args Display arguments.
@@ -421,7 +438,7 @@ class JV_Events_Render {
 	 */
 	private static function detail_html( $id, array $args ) {
 		$locale = self::resolve_locale( $args );
-		$data   = JV_Events_Cache::get_event( $id, $locale );
+		$data   = JV_Events_Cache::get_event( $id, $locale, self::cache_ttl( $args ) );
 		$back   = self::back_link();
 
 		if ( is_wp_error( $data ) ) {

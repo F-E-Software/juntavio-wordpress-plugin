@@ -14,6 +14,7 @@ import {
 	PanelBody,
 	RangeControl,
 	SelectControl,
+	TextControl,
 	ToggleControl,
 	CheckboxControl,
 	Spinner,
@@ -35,6 +36,7 @@ const DATE_OPTIONS = [
 	{ label: __( 'Next week', 'juntavio-events' ), value: 'next_week' },
 	{ label: __( 'Next weekend', 'juntavio-events' ), value: 'next_weekend' },
 	{ label: __( 'This month', 'juntavio-events' ), value: 'this_month' },
+	{ label: __( 'Specific date', 'juntavio-events' ), value: 'custom_date' },
 ];
 
 /**
@@ -131,6 +133,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		filterByCategory,
 		categories,
 		dateFilter,
+		customDate,
 		isFree,
 		sort,
 		locale,
@@ -140,6 +143,7 @@ export default function Edit( { attributes, setAttributes } ) {
 		enableDetail,
 		userFilters,
 		accentColor,
+		cacheTtl,
 	} = attributes;
 
 	const blockProps = useBlockProps();
@@ -175,6 +179,24 @@ export default function Edit( { attributes, setAttributes } ) {
 							setAttributes( { dateFilter: value } )
 						}
 					/>
+					{ 'custom_date' === dateFilter && (
+						<TextControl
+							type="date"
+							label={ __( 'Show events on', 'juntavio-events' ) }
+							value={ customDate }
+							onChange={ ( value ) =>
+								setAttributes( { customDate: value } )
+							}
+							help={
+								customDate
+									? undefined
+									: __(
+											'Pick a day. Until then, events of any date are shown.',
+											'juntavio-events'
+									  )
+							}
+						/>
+					) }
 					<SelectControl
 						label={ __( 'Sort by', 'juntavio-events' ) }
 						value={ sort }
@@ -304,6 +326,34 @@ export default function Edit( { attributes, setAttributes } ) {
 						label={ __( 'Free only', 'juntavio-events' ) }
 						checked={ userFilters.includes( 'free' ) }
 						onChange={ ( on ) => toggleFilter( 'free', on ) }
+					/>
+				</PanelBody>
+				<PanelBody
+					title={ __( 'Caching', 'juntavio-events' ) }
+					initialOpen={ false }
+				>
+					<TextControl
+						type="number"
+						min={ 0 }
+						step={ 60 }
+						label={ __(
+							'Cache duration (seconds)',
+							'juntavio-events'
+						) }
+						value={ cacheTtl || '' }
+						placeholder={ __( 'Site default', 'juntavio-events' ) }
+						onChange={ ( value ) =>
+							setAttributes( {
+								cacheTtl: Math.max(
+									0,
+									parseInt( value, 10 ) || 0
+								),
+							} )
+						}
+						help={ __(
+							'How long this block reuses fetched events. Leave empty for the site setting (Settings > Juntavio Events). Minimum 60.',
+							'juntavio-events'
+						) }
 					/>
 				</PanelBody>
 				<PanelColorSettings

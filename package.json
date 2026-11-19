@@ -11,10 +11,13 @@
 	},
 	"files": [
 		"juntavio-events.php",
+		"uninstall.php",
 		"readme.txt",
 		"assets",
 		"build",
-		"includes"
+		"includes",
+		"languages",
+		"!languages/script-map.json"
 	],
 	"scripts": {
 		"build": "wp-scripts build --blocks-manifest",
@@ -27,7 +30,9 @@
 		"env": "wp-env",
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop",
-		"demo:seed": "wp-env run cli sh -c \"wp eval-file wp-content/plugins/*/demo/city-template.php\""
+		"demo:seed": "wp-env run cli sh -c \"wp eval-file wp-content/plugins/*/demo/city-template.php\"",
+		"i18n:pot": "wp-env run cli sh -c \"cd wp-content/plugins/*/demo/.. && wp i18n make-pot . languages/juntavio-events.pot --slug=juntavio-events --domain=juntavio-events --exclude=build,demo,node_modules,vendor,.claude\"",
+		"i18n:json": "wp-env run cli sh -c \"cd wp-content/plugins/*/demo/.. && wp i18n make-json languages --no-purge --use-map=languages/script-map.json\""
 	},
 	"devDependencies": {
 		"@wordpress/api-fetch": "^8.2.0",

@@ -100,11 +100,15 @@ juntavio-events/
    - ✅ Elementor integration: on Elementor sites, card titles use the kit's
      Primary font and buttons/pills its Accent font; the accent colour follows
      the kit. Shortcode `detailurl` lets a teaser link to the events page.
-   - ⬜ i18n: `Domain Path` + `languages/`, a `.pot` file, and loading bundled
-     translations for PHP and the block script.
-   - ⬜ Per-block cache duration override (promised in the caching design).
-   - ⬜ `custom_date` option in the block editor (shortcode already has it).
-   - ⬜ `uninstall.php` to delete the options and cached transients.
+   - ✅ i18n: `Domain Path: /languages`, `languages/juntavio-events.pot`
+     (`npm run i18n:pot`), bundled translations loaded for PHP and the block
+     script (`npm run i18n:json` builds the JSON files from `.po` files).
+     No translations shipped yet.
+   - ✅ Per-block cache duration: block "Caching" panel and shortcode
+     `cache="300"`; the fresh cache entry is keyed by its duration.
+   - ✅ "Specific date" (`custom_date`) in the block editor, with a date picker.
+   - ✅ `uninstall.php` deletes the options, the notice and cached transients
+     (all sites on multisite).
 4. **Optional** — single-event detail view (`/events/{id}`). ✅ Done.
 5. **Release:** GitHub Actions workflow (`.github/workflows/release.yml`)
    lints, builds and zips the plugin; a `v*` tag publishes a GitHub Release

@@ -46,6 +46,7 @@ Juntavio Events shows the upcoming events of your Juntavio city on any page, as 
 * `variant`: `plain` removes the card boxes (borders and background).
 * `accent`: hex colour for badges, active chips and buttons, e.g. `#e11d48`.
 * `class`: extra CSS classes on the wrapper.
+* `cache`: cache duration in seconds for this element (minimum 60). Defaults to the site setting.
 * `detailurl`: open event details on another page that also holds the events element, e.g. `detailurl="/events/"` for a landing page teaser.
 
 Example: `[juntavio_events limit="9" date="this_weekend" filters="categories,date"]`
@@ -86,6 +87,12 @@ The detail page needs a key with the `events:detail` scope. Turn off "Allow deta
 Click "Flush cache" under Settings > Juntavio Events. Saving the settings also clears the cache.
 
 == Changelog ==
+
+= Unreleased =
+* Per-block cache duration (block "Caching" panel, shortcode `cache`).
+* "Specific date" option in the block editor.
+* Translation template and support for bundled translations.
+* Deleting the plugin now removes its settings and cached data.
 
 = 0.1.0 =
 * First release: events block and shortcode, settings page, cached API client, detail view and visitor filters.

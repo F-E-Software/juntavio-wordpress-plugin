@@ -21,6 +21,7 @@ $jv_args = array(
 	'limit'         => isset( $attributes['limit'] ) ? (int) $attributes['limit'] : 0,
 	'categories'    => ( $jv_filter_categories && isset( $attributes['categories'] ) ) ? $attributes['categories'] : '',
 	'date'          => isset( $attributes['dateFilter'] ) ? $attributes['dateFilter'] : '',
+	'customDate'    => isset( $attributes['customDate'] ) ? (string) $attributes['customDate'] : '',
 	'free'          => ! empty( $attributes['isFree'] ),
 	'sort'          => isset( $attributes['sort'] ) ? $attributes['sort'] : 'date',
 	'locale'        => isset( $attributes['locale'] ) ? $attributes['locale'] : '',
@@ -29,6 +30,7 @@ $jv_args = array(
 	'columns'       => $jv_columns,
 	'enable_detail' => ! isset( $attributes['enableDetail'] ) || ! empty( $attributes['enableDetail'] ),
 	'user_filters'  => isset( $attributes['userFilters'] ) && is_array( $attributes['userFilters'] ) ? $attributes['userFilters'] : array(),
+	'cache_ttl'     => isset( $attributes['cacheTtl'] ) ? (int) $attributes['cacheTtl'] : 0,
 );
 
 $jv_style  = '--jv-columns:' . $jv_columns . ';';

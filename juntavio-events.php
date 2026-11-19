@@ -10,6 +10,7 @@
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       juntavio-events
+ * Domain Path:       /languages
  *
  * @package JuntavioEvents
  */
@@ -90,6 +91,7 @@ function juntavio_events_shortcode( $atts ) {
 			'class'      => '',
 			'accent'     => '',
 			'detailurl'  => '',
+			'cache'      => 0,
 		),
 		$atts,
 		'juntavio_events'
@@ -120,6 +122,7 @@ function juntavio_events_shortcode( $atts ) {
 		'enable_detail' => filter_var( $atts['detail'], FILTER_VALIDATE_BOOLEAN ),
 		'user_filters'  => $user_filters,
 		'detail_url'    => esc_url_raw( (string) $atts['detailurl'] ),
+		'cache_ttl'     => absint( $atts['cache'] ),
 	);
 
 	$inner = JV_Events_Render::cards_html( $args );
@@ -227,5 +230,23 @@ function juntavio_events_rest_categories( WP_REST_Request $request ) {
  */
 function juntavio_events_register_block() {
 	wp_register_block_types_from_metadata_collection( __DIR__ . '/build', __DIR__ . '/build/blocks-manifest.php' );
+
+	// Let the block editor UI use translations shipped in languages/ (JSON
+	// files generated from the .po files). Translations installed in
+	// wp-content/languages still take precedence.
+	wp_set_script_translations( 'juntavio-events-editor-script', 'juntavio-events', JV_EVENTS_DIR . 'languages' );
 }
 add_action( 'init', 'juntavio_events_register_block' );
+
+/**
+ * Loads translations shipped in the plugin's languages/ folder.
+ *
+ * WordPress loads translations from wp-content/languages on its own; this adds
+ * the bundled .mo files as a fallback for sites installing from GitHub.
+ *
+ * @return void
+ */
+function juntavio_events_load_textdomain() {
+	load_plugin_textdomain( 'juntavio-events', false, dirname( plugin_basename( JV_EVENTS_FILE ) ) . '/languages' );
+}
+add_action( 'init', 'juntavio_events_load_textdomain', 0 );

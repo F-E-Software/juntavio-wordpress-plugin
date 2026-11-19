@@ -1,0 +1,4 @@
+{
+	"src/events/edit.js": "build/events/index.js",
+	"src/events/index.js": "build/events/index.js"
+}

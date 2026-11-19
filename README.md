@@ -53,7 +53,8 @@ No release yet? Every build on `main` also produces the zip:
 3. Click **Activate**.
 
 To update later, upload the newer zip the same way and confirm
-**Replace current with uploaded**. Your settings are kept.
+**Replace current with uploaded**. Your settings are kept. Deleting the plugin
+(not just deactivating it) removes its settings, API key and cached data.
 
 <details>
 <summary>Install with WP-CLI instead</summary>
@@ -115,6 +116,7 @@ In Elementor, put it in a **Shortcode** widget.
 | `image` | `true` | Show event images |
 | `excerpt` | `0` | Description excerpt length, 1 to 500 characters |
 | `detail` | `true` | Link cards to the event detail view |
+| `cache` | site setting | Cache duration in seconds for this element (minimum 60) |
 | `detailurl` | current page | Open details on another page, e.g. `/events/` for a teaser on the home page |
 | `filters` | | Visitor filters to show: `categories`, `date`, `free` |
 | `variant` | | `plain` removes the card boxes |
@@ -163,11 +165,24 @@ npm start           # rebuild the block on changes
 | `composer lint:php` / `composer lint:php:fix` | PHPCS (WordPress Coding Standards) and auto-fix |
 | `npm run plugin-zip` | Create `juntavio-events.zip` (run `npm run build` first) |
 | `npm run demo:seed` | Build a demo city website with Elementor on the dev site |
+| `npm run i18n:pot` | Regenerate `languages/juntavio-events.pot` |
+| `npm run i18n:json` | Build the block editor's JSON translation files from `.po` files |
 | `npm run env:stop` | Stop the local WordPress |
 
 The dev site talks to a Juntavio running on your machine at
 `http://localhost:3000` (set in `.wp-env.json` via `JV_EVENTS_API_BASE_URL`).
 Add an API key from that instance under **Settings > Juntavio Events**.
+
+### Translations
+
+1. Run `npm run i18n:pot` after changing any user-facing string.
+2. Create `languages/juntavio-events-<locale>.po` from the `.pot` (for example
+   with Poedit) and translate it.
+3. Compile it: `npx wp-env run cli wp i18n make-mo wp-content/plugins/juntavio-wordpress-plugin/languages`,
+   then run `npm run i18n:json` for the block editor strings.
+
+The `.po`, `.mo` and `.json` files in `languages/` ship in the zip.
+Translations installed in `wp-content/languages` take precedence.
 
 ### Releases
 
