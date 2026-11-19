@@ -31,6 +31,10 @@
 		"env": "wp-env",
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop",
+		"docs:demo:start": "wp-env start --config .wp-env.docs-demo.json",
+		"docs:demo:stop": "wp-env stop --config .wp-env.docs-demo.json",
+		"docs:demo:setup": "wp-env run --config .wp-env.docs-demo.json cli sh -c \"wp eval-file wp-content/plugins/*/demo/docs-demo-site.php\"",
+		"docs:setup": "wp-env run tests-cli sh -c \"wp eval-file wp-content/plugins/*/demo/docs-site.php\"",
 		"demo:seed": "wp-env run cli sh -c \"wp eval-file wp-content/plugins/*/demo/city-template.php\"",
 		"i18n:pot": "wp-env run cli sh -c \"cd wp-content/plugins/*/demo/.. && wp i18n make-pot . languages/juntavio-events.pot --slug=juntavio-events --domain=juntavio-events --exclude=build,demo,node_modules,vendor,.claude\"",
 		"i18n:json": "wp-env run cli sh -c \"cd wp-content/plugins/*/demo/.. && wp i18n make-json languages --no-purge --use-map=languages/script-map.json\""

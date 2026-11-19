@@ -222,6 +222,8 @@ npm start           # rebuild the block on changes
 | `composer lint:php` / `composer lint:php:fix` | PHPCS (WordPress Coding Standards) and auto-fix |
 | `npm run plugin-zip` | Create `juntavio-events.zip` (run `npm run build` first) |
 | `npm run demo:seed` | Build a demo city website with Elementor on the dev site |
+| `npm run docs:setup` | Prepare the tests site (port 8889) for the Juntavio docs screenshots |
+| `npm run docs:demo:start` / `docs:demo:setup` | Start and prepare the docs demo site (port 8890) |
 | `npm run i18n:pot` | Regenerate `languages/juntavio-events.pot` |
 | `npm run i18n:json` | Build the block editor's JSON translation files from `.po` files |
 | `npm run env:stop` | Stop the local WordPress |
@@ -230,7 +232,30 @@ The dev site talks to a Juntavio running on your machine at
 `http://localhost:3000` (set in `.wp-env.json` via `JV_EVENTS_API_BASE_URL`).
 Add an API key from that instance under **Settings > Juntavio Events**.
 
+### Documentation screenshots
+
+The user documentation (in the Juntavio monorepo, `apps/docs`) shows
+screenshots of this plugin in English and German. They are taken by the
+monorepo's `pnpm docs:screenshots` on the wp-env **tests** site
+(`http://localhost:8889`), so the dev site is left alone:
+
+1. In the monorepo: `pnpm db:demo-data:docs` (the docs city "Anytown" with
+   events and a fixed local API key) and `pnpm dev:web`.
+2. Here: `npm run env:start`, then `npm run docs:setup` (`demo/docs-site.php`:
+   Twenty Twenty-Five, German language pack, the plugin connected to Anytown,
+   an "Events" page with the block). Re-running it resets the site.
+3. In the monorepo: `pnpm docs:screenshots wordpress/settings` (one shot) or
+   without a name for all of them.
+
+The "Example website" and "Custom maps" shots come from a third, separate
+WordPress at `http://localhost:8890` (`.wp-env.docs-demo.json`, its own
+containers): `npm run docs:demo:start`, then `npm run docs:demo:setup`
+(`demo/docs-demo-site.php`: Hello Biz, Elementor, the city template in English
+and German, the OpenStreetMap embed). `npm run docs:demo:stop` stops it.
+
 ### Translations
+
+German (`de_DE`) is included.
 
 1. Run `npm run i18n:pot` after changing any user-facing string.
 2. Create `languages/juntavio-events-<locale>.po` from the `.pot` (for example

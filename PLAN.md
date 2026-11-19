@@ -103,7 +103,7 @@ juntavio-events/
    - ✅ i18n: `Domain Path: /languages`, `languages/juntavio-events.pot`
      (`npm run i18n:pot`), bundled translations loaded for PHP and the block
      script (`npm run i18n:json` builds the JSON files from `.po` files).
-     No translations shipped yet.
+     German (`de_DE`) ships in `languages/`.
    - ✅ Per-block cache duration: block "Caching" panel and shortcode
      `cache="300"`; the fresh cache entry is keyed by its duration.
    - ✅ "Specific date" (`custom_date`) in the block editor, with a date picker.

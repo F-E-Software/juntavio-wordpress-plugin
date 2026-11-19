@@ -5,8 +5,14 @@
  * a real page-builder layout.
  *
  * Dev only: not part of the plugin zip. Run it with `npm run demo:seed`.
- * Re-running it rebuilds the same two pages (matched by slug) and resets
+ * Re-running it rebuilds the same pages (matched by slug) and resets
  * the Elementor kit to the template's colours and fonts.
+ *
+ * Pass `de` for the German version of the pages, e.g.
+ * `wp eval-file demo/city-template.php de`: Startseite, Veranstaltungen and
+ * Veranstaltung, beside the English Home, Events and Event. Only the English
+ * run sets the front page. The docs screenshots (`npm run docs:demo:setup`)
+ * build both.
  *
  * Everything is built from Elementor's own widgets (container, heading,
  * text editor, button, icon box, counter, icon list, shortcode), so the
@@ -21,6 +27,74 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 if ( ! did_action( 'elementor/loaded' ) ) {
 	WP_CLI::error( 'Elementor is not active. Run `npm run env:start` first.' );
+}
+
+$GLOBALS['jv_demo_lang'] = ( isset( $args[0] ) && 'de' === $args[0] ) ? 'de' : 'en';
+
+/**
+ * The page text in the language of this run (English is the source).
+ *
+ * @param string $text English text.
+ * @return string
+ */
+function jv_demo_t( $text ) {
+	static $de = array(
+		"What's on"                         => 'Was ist los',
+		'Home'                              => 'Startseite',
+		'Events'                            => 'Veranstaltungen',
+		'Event'                             => 'Veranstaltung',
+		'Explore'                           => 'Entdecken',
+		'Event data'                        => 'Veranstaltungsdaten',
+		'The city portal for everything happening in %s: culture, markets, sport and community life.' => 'Das Stadtportal für alles, was in %s passiert: Kultur, Märkte, Sport und Gemeinschaft.',
+		'Events are published on Juntavio and appear here automatically.' => 'Veranstaltungen werden auf Juntavio veröffentlicht und erscheinen hier automatisch.',
+		'Demo template built with Elementor and Juntavio Events.' => 'Demo-Vorlage, gebaut mit Elementor und Juntavio Events.',
+		'City portal'                       => 'Stadtportal',
+		'Discover %s'                       => 'Entdecken Sie %s',
+		'Culture, markets, sport and community life. Everything that is happening in %s, in one place and always up to date.' => 'Kultur, Märkte, Sport und Gemeinschaft. Alles, was in %s passiert, an einem Ort und immer aktuell.',
+		'Browse events'                     => 'Veranstaltungen ansehen',
+		'Living here'                       => 'Leben hier',
+		'Living in %s'                      => 'Leben in %s',
+		'A city that is easy to get around' => 'Eine Stadt, in der Sie sich leicht zurechtfinden',
+		'Placeholder sections for the services a city portal usually links to. Swap the icons, texts and links for your own pages.' => 'Platzhalter für die Angebote, auf die ein Stadtportal meist verweist. Ersetzen Sie Symbole, Texte und Links durch Ihre eigenen Seiten.',
+		'City hall'                         => 'Rathaus',
+		'Opening hours, appointments and online services for residents.' => 'Öffnungszeiten, Termine und Online-Dienste für Bürgerinnen und Bürger.',
+		'Culture'                           => 'Kultur',
+		'Museums, theatres and venues, plus the full event calendar.' => 'Museen, Theater und Veranstaltungsorte, dazu der vollständige Veranstaltungskalender.',
+		'Getting around'                    => 'Unterwegs',
+		'Public transport, cycling routes and parking information.' => 'Nahverkehr, Radwege und Informationen zum Parken.',
+		'Parks & nature'                    => 'Parks & Natur',
+		'Green spaces, playgrounds and places to relax outdoors.' => 'Grünflächen, Spielplätze und Orte zum Entspannen im Freien.',
+		'Upcoming'                          => 'Demnächst',
+		"What's on in %s"                   => 'Was ist los in %s',
+		'All events'                        => 'Alle Veranstaltungen',
+		'Upcoming events'                   => 'Kommende Veranstaltungen',
+		'Free to attend'                    => 'Mit freiem Eintritt',
+		'Event categories'                  => 'Kategorien',
+		'Organising something?'             => 'Sie planen eine Veranstaltung?',
+		'Publish your event on Juntavio and it shows up on this site automatically.' => 'Veröffentlichen Sie Ihre Veranstaltung auf Juntavio, und sie erscheint automatisch auf dieser Website.',
+		'Submit an event'                   => 'Veranstaltung einreichen',
+		'Event calendar'                    => 'Veranstaltungskalender',
+		'Events in %s'                      => 'Veranstaltungen in %s',
+		'Filter by category or date, or show only free events. Pick an event to see all the details.' => 'Filtern Sie nach Kategorie oder Datum oder zeigen Sie nur kostenlose Veranstaltungen. Wählen Sie eine Veranstaltung für alle Details.',
+	);
+	if ( 'de' !== $GLOBALS['jv_demo_lang'] ) {
+		return $text;
+	}
+	if ( ! isset( $de[ $text ] ) ) {
+		WP_CLI::warning( 'No German text for: ' . $text );
+		return $text;
+	}
+	return $de[ $text ];
+}
+
+/**
+ * The shortcode's locale attribute for this run, so the German pages show
+ * the events in German whatever the plugin's default locale is.
+ *
+ * @return string
+ */
+function jv_demo_locale_attr() {
+	return 'de' === $GLOBALS['jv_demo_lang'] ? ' locale="de"' : '';
 }
 
 /*
@@ -281,7 +355,7 @@ function jv_demo_no_shrink( array $element ) {
  * @return array<string,mixed>
  */
 function jv_demo_header_cta( $events_url ) {
-	$button                            = jv_demo_no_shrink( jv_demo_button( "What's on", $events_url ) );
+	$button                            = jv_demo_no_shrink( jv_demo_button( jv_demo_t( "What's on" ), $events_url ) );
 	$button['settings']['hide_mobile'] = 'hidden-mobile';
 	return $button;
 }
@@ -339,8 +413,8 @@ function jv_demo_header( $city, $home_url, $events_url ) {
 				array(
 					'view'                        => 'inline',
 					'icon_list'                   => array(
-						$nav_item( 'Home', $home_url ),
-						$nav_item( 'Events', $events_url ),
+						$nav_item( jv_demo_t( 'Home' ), $home_url ),
+						$nav_item( jv_demo_t( 'Events' ), $events_url ),
 					),
 					'space_between'               => jv_demo_size( 28 ),
 					'icon_typography_typography'  => 'custom',
@@ -427,26 +501,26 @@ function jv_demo_footer( $city, $home_url, $events_url ) {
 					$column(
 						array(
 							$white_heading( $city ),
-							jv_demo_text( '<p>The city portal for everything happening in ' . esc_html( $city ) . ': culture, markets, sport and community life.</p>', $muted ),
+							jv_demo_text( '<p>' . sprintf( jv_demo_t( 'The city portal for everything happening in %s: culture, markets, sport and community life.' ), esc_html( $city ) ) . '</p>', $muted ),
 						)
 					),
 					$column(
 						array(
-							$white_heading( 'Explore' ),
-							jv_demo_text( '<p><a href="' . esc_url( $home_url ) . '">Home</a><br><a href="' . esc_url( $events_url ) . '">Events</a></p>', $muted ),
+							$white_heading( jv_demo_t( 'Explore' ) ),
+							jv_demo_text( '<p><a href="' . esc_url( $home_url ) . '">' . esc_html( jv_demo_t( 'Home' ) ) . '</a><br><a href="' . esc_url( $events_url ) . '">' . esc_html( jv_demo_t( 'Events' ) ) . '</a></p>', $muted ),
 						)
 					),
 					$column(
 						array(
-							$white_heading( 'Event data' ),
-							jv_demo_text( '<p>Events are published on Juntavio and appear here automatically.</p>', $muted ),
+							$white_heading( jv_demo_t( 'Event data' ) ),
+							jv_demo_text( '<p>' . jv_demo_t( 'Events are published on Juntavio and appear here automatically.' ) . '</p>', $muted ),
 						)
 					),
 				),
 				true
 			),
 			jv_demo_text(
-				'<p>&copy; ' . gmdate( 'Y' ) . ' ' . esc_html( $city ) . '. Demo template built with Elementor and Juntavio Events.</p>',
+				'<p>&copy; ' . gmdate( 'Y' ) . ' ' . esc_html( $city ) . '. ' . jv_demo_t( 'Demo template built with Elementor and Juntavio Events.' ) . '</p>',
 				array(
 					'align'                 => 'center',
 					'typography_typography' => 'custom',
@@ -503,9 +577,9 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 			),
 		),
 		array(
-			jv_demo_eyebrow( 'City portal' ),
-			jv_demo_heading( 'Discover ' . $city, 'h1', $white ),
-			jv_demo_text( '<p>Culture, markets, sport and community life. Everything that is happening in ' . esc_html( $city ) . ', in one place and always up to date.</p>', $white_text ),
+			jv_demo_eyebrow( jv_demo_t( 'City portal' ) ),
+			jv_demo_heading( sprintf( jv_demo_t( 'Discover %s' ), $city ), 'h1', $white ),
+			jv_demo_text( '<p>' . sprintf( jv_demo_t( 'Culture, markets, sport and community life. Everything that is happening in %s, in one place and always up to date.' ), esc_html( $city ) ) . '</p>', $white_text ),
 			jv_demo_container(
 				array(
 					'content_width'  => 'full',
@@ -515,8 +589,8 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 					'padding'        => jv_demo_box( 16, 0, 0 ),
 				),
 				array(
-					jv_demo_button( 'Browse events', $events_url ),
-					jv_demo_button( 'Living here', '#living', 'outline-light' ),
+					jv_demo_button( jv_demo_t( 'Browse events' ), $events_url ),
+					jv_demo_button( jv_demo_t( 'Living here' ), '#living', 'outline-light' ),
 				),
 				true
 			),
@@ -579,10 +653,10 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 			'__globals__'           => array( 'background_color' => jv_demo_color( 'jvsand' ) ),
 		),
 		array(
-			jv_demo_eyebrow( 'Living in ' . $city, 'secondary' ),
-			jv_demo_heading( 'A city that is easy to get around', 'h2' ),
+			jv_demo_eyebrow( sprintf( jv_demo_t( 'Living in %s' ), $city ), 'secondary' ),
+			jv_demo_heading( jv_demo_t( 'A city that is easy to get around' ), 'h2' ),
 			jv_demo_text(
-				'<p>Placeholder sections for the services a city portal usually links to. Swap the icons, texts and links for your own pages.</p>',
+				'<p>' . jv_demo_t( 'Placeholder sections for the services a city portal usually links to. Swap the icons, texts and links for your own pages.' ) . '</p>',
 				array(
 					'typography_typography' => 'custom',
 					'typography_font_size'  => jv_demo_size( 18 ),
@@ -600,10 +674,10 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 					'padding'                  => jv_demo_box( 24, 0, 0 ),
 				),
 				array(
-					$box( 'fas fa-landmark', 'City hall', 'Opening hours, appointments and online services for residents.' ),
-					$box( 'fas fa-theater-masks', 'Culture', 'Museums, theatres and venues, plus the full event calendar.' ),
-					$box( 'fas fa-bus', 'Getting around', 'Public transport, cycling routes and parking information.' ),
-					$box( 'fas fa-tree', 'Parks & nature', 'Green spaces, playgrounds and places to relax outdoors.' ),
+					$box( 'fas fa-landmark', jv_demo_t( 'City hall' ), jv_demo_t( 'Opening hours, appointments and online services for residents.' ) ),
+					$box( 'fas fa-theater-masks', jv_demo_t( 'Culture' ), jv_demo_t( 'Museums, theatres and venues, plus the full event calendar.' ) ),
+					$box( 'fas fa-bus', jv_demo_t( 'Getting around' ), jv_demo_t( 'Public transport, cycling routes and parking information.' ) ),
+					$box( 'fas fa-tree', jv_demo_t( 'Parks & nature' ), jv_demo_t( 'Green spaces, playgrounds and places to relax outdoors.' ) ),
 				),
 				true
 			),
@@ -640,18 +714,18 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 							'padding'        => jv_demo_box( 0 ),
 						),
 						array(
-							jv_demo_eyebrow( 'Upcoming', 'secondary' ),
-							jv_demo_heading( "What's on in " . $city, 'h2' ),
+							jv_demo_eyebrow( jv_demo_t( 'Upcoming' ), 'secondary' ),
+							jv_demo_heading( sprintf( jv_demo_t( "What's on in %s" ), $city ), 'h2' ),
 						),
 						true
 					),
-					jv_demo_no_shrink( jv_demo_button( 'All events', $events_url, 'outline-dark' ) ),
+					jv_demo_no_shrink( jv_demo_button( jv_demo_t( 'All events' ), $events_url, 'outline-dark' ) ),
 				),
 				true
 			),
 			jv_demo_widget(
 				'shortcode',
-				array( 'shortcode' => '[juntavio_events limit="3" columns="3" excerpt="120" detailurl="' . esc_url( $detail_url ) . '"]' )
+				array( 'shortcode' => '[juntavio_events limit="3" columns="3" excerpt="120"' . jv_demo_locale_attr() . ' detailurl="' . esc_url( $detail_url ) . '"]' )
 			),
 		)
 	);
@@ -692,9 +766,9 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 			'__globals__'              => array( 'background_color' => jv_demo_color( 'primary' ) ),
 		),
 		array(
-			$counter( $stats['events'], 'Upcoming events' ),
-			$counter( $stats['free'], 'Free to attend' ),
-			$counter( $stats['categories'], 'Event categories' ),
+			$counter( $stats['events'], jv_demo_t( 'Upcoming events' ) ),
+			$counter( $stats['free'], jv_demo_t( 'Free to attend' ) ),
+			$counter( $stats['categories'], jv_demo_t( 'Event categories' ) ),
 		)
 	);
 
@@ -710,16 +784,16 @@ function jv_demo_landing( $city, $home_url, $events_url, array $stats, $detail_u
 			'__globals__'           => array( 'background_color' => jv_demo_color( 'jvsand' ) ),
 		),
 		array(
-			jv_demo_heading( 'Organising something?', 'h2', array( 'align' => 'center' ) ),
+			jv_demo_heading( jv_demo_t( 'Organising something?' ), 'h2', array( 'align' => 'center' ) ),
 			jv_demo_text(
-				'<p>Publish your event on Juntavio and it shows up on this site automatically.</p>',
+				'<p>' . jv_demo_t( 'Publish your event on Juntavio and it shows up on this site automatically.' ) . '</p>',
 				array(
 					'align'                 => 'center',
 					'typography_typography' => 'custom',
 					'typography_font_size'  => jv_demo_size( 18 ),
 				)
 			),
-			jv_demo_button( 'Submit an event', 'https://juntavio.com' ),
+			jv_demo_button( jv_demo_t( 'Submit an event' ), 'https://juntavio.com' ),
 		)
 	);
 
@@ -761,10 +835,10 @@ function jv_demo_events_page( $city, $home_url, $events_url, $detail_url ) {
 			),
 		),
 		array(
-			jv_demo_eyebrow( 'Event calendar' ),
-			jv_demo_heading( 'Events in ' . $city, 'h1', array( '__globals__' => array( 'title_color' => jv_demo_color( 'jvwhite' ) ) ) ),
+			jv_demo_eyebrow( jv_demo_t( 'Event calendar' ) ),
+			jv_demo_heading( sprintf( jv_demo_t( 'Events in %s' ), $city ), 'h1', array( '__globals__' => array( 'title_color' => jv_demo_color( 'jvwhite' ) ) ) ),
 			jv_demo_text(
-				'<p>Filter by category or date, or show only free events. Pick an event to see all the details.</p>',
+				'<p>' . jv_demo_t( 'Filter by category or date, or show only free events. Pick an event to see all the details.' ) . '</p>',
 				array(
 					'typography_typography' => 'custom',
 					'typography_font_size'  => jv_demo_size( 19 ),
@@ -785,7 +859,7 @@ function jv_demo_events_page( $city, $home_url, $events_url, $detail_url ) {
 		array(
 			jv_demo_widget(
 				'shortcode',
-				array( 'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" filters="categories,date,free" detailurl="' . esc_url( $detail_url ) . '"]' )
+				array( 'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" filters="categories,date,free"' . jv_demo_locale_attr() . ' detailurl="' . esc_url( $detail_url ) . '"]' )
 			),
 		)
 	);
@@ -821,7 +895,7 @@ function jv_demo_event_page( $city, $home_url, $events_url, $detail_url ) {
 			jv_demo_widget(
 				'shortcode',
 				array(
-					'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140" detailheading="h1" listurl="' . esc_url( $events_url ) . '" detailurl="' . esc_url( $detail_url ) . '"]',
+					'shortcode' => '[juntavio_events limit="12" columns="3" excerpt="140"' . jv_demo_locale_attr() . ' detailheading="h1" listurl="' . esc_url( $events_url ) . '" detailurl="' . esc_url( $detail_url ) . '"]',
 				)
 			),
 		)
@@ -1067,39 +1141,42 @@ if ( ! is_wp_error( $jv_cats ) && isset( $jv_cats['data'] ) && is_array( $jv_cat
 }
 
 update_option( 'blogname', $jv_city );
-update_option( 'blogdescription', 'City portal' );
+if ( 'en' === $GLOBALS['jv_demo_lang'] ) {
+	update_option( 'blogdescription', 'City portal' );
+}
 
 jv_demo_kit( $jv_city );
 
-$jv_home_id   = jv_demo_upsert_page( 'home', 'Home' );
-$jv_events_id = jv_demo_upsert_page( 'events', 'Events' );
-$jv_detail_id = jv_demo_upsert_page( 'event', 'Event' );
-$jv_home_url  = get_permalink( $jv_home_id );
+$jv_slugs     = 'de' === $GLOBALS['jv_demo_lang'] ? array( 'startseite', 'veranstaltungen', 'veranstaltung' ) : array( 'home', 'events', 'event' );
+$jv_home_id   = jv_demo_upsert_page( $jv_slugs[0], jv_demo_t( 'Home' ) );
+$jv_events_id = jv_demo_upsert_page( $jv_slugs[1], jv_demo_t( 'Events' ) );
+$jv_detail_id = jv_demo_upsert_page( $jv_slugs[2], jv_demo_t( 'Event' ) );
+// The English landing page is the front page; the German one keeps its own address.
+$jv_home_url  = 'en' === $GLOBALS['jv_demo_lang'] ? home_url( '/' ) : get_permalink( $jv_home_id );
 $jv_event_url = get_permalink( $jv_events_id );
 $jv_detail    = get_permalink( $jv_detail_id );
 
-jv_demo_save_elementor( $jv_home_id, jv_demo_landing( $jv_city, home_url( '/' ), $jv_event_url, $jv_stats, $jv_detail ) );
-jv_demo_save_elementor( $jv_events_id, jv_demo_events_page( $jv_city, home_url( '/' ), $jv_event_url, $jv_detail ) );
-jv_demo_save_elementor( $jv_detail_id, jv_demo_event_page( $jv_city, home_url( '/' ), $jv_event_url, $jv_detail ) );
+jv_demo_save_elementor( $jv_home_id, jv_demo_landing( $jv_city, $jv_home_url, $jv_event_url, $jv_stats, $jv_detail ) );
+jv_demo_save_elementor( $jv_events_id, jv_demo_events_page( $jv_city, $jv_home_url, $jv_event_url, $jv_detail ) );
+jv_demo_save_elementor( $jv_detail_id, jv_demo_event_page( $jv_city, $jv_home_url, $jv_event_url, $jv_detail ) );
 
-update_option( 'show_on_front', 'page' );
-update_option( 'page_on_front', $jv_home_id );
+if ( 'en' === $GLOBALS['jv_demo_lang'] ) {
+	update_option( 'show_on_front', 'page' );
+	update_option( 'page_on_front', $jv_home_id );
+}
 
 // Site-wide Juntavio Events tokens, set the way a site owner on Elementor
-// Free would: in Appearance > Customize > Additional CSS.
+// Free would: in Appearance > Customize > Additional CSS. They style the
+// listings only; the detail page keeps the plugin's default look.
 wp_update_custom_css_post(
-	"/* Juntavio Events: match the city template's rounded cards and pill buttons. */\n"
-	. ".jv-events {\n"
+	"/* Juntavio Events: match the city template's rounded cards and pill buttons (listings only). */\n"
+	. ".jv-events:not(:has(.jv-events__detail)) {\n"
 	. "\t--jv-radius: 16px;\n"
 	. "\t--jv-button-radius: 999px;\n"
 	. "\t--jv-card-bg: #fff;\n"
 	. "\t--jv-border-color: rgba(18, 52, 59, 0.1);\n"
 	. "\t--jv-card-padding: 1.25em;\n"
 	. "\t--jv-image-ratio: 3 / 2;\n"
-	. "\n"
-	. "\t/* Detail page: tinted facts rows. */\n"
-	. "\t--jv-facts-bg: #eef3f2;\n"
-	. "\t--jv-facts-divider: #12343b;\n"
 	. "}\n"
 );
 
@@ -1109,7 +1186,7 @@ WP_CLI::success(
 	sprintf(
 		'City template for %s is ready: %s (landing), %s (events) and %s (event detail).',
 		$jv_city,
-		home_url( '/' ),
+		$jv_home_url,
 		$jv_event_url,
 		$jv_detail
 	)
