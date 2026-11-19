@@ -5,6 +5,7 @@
 		"WP_DEBUG": true,
 		"WP_DEBUG_LOG": true,
 		"WP_DEBUG_DISPLAY": true,
-		"SCRIPT_DEBUG": true
+		"SCRIPT_DEBUG": true,
+		"JV_EVENTS_API_BASE_URL": "http://host.docker.internal:3000/api/public/v1"
 	}
 }

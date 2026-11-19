@@ -22,20 +22,26 @@ import ServerSideRender from '@wordpress/server-side-render';
 import './editor.scss';
 
 const DATE_OPTIONS = [
-	{ label: __( 'Any date', 'my-plugin' ), value: '' },
-	{ label: __( 'Today', 'my-plugin' ), value: 'today' },
-	{ label: __( 'Tomorrow', 'my-plugin' ), value: 'tomorrow' },
-	{ label: __( 'This week', 'my-plugin' ), value: 'this_week' },
-	{ label: __( 'This weekend', 'my-plugin' ), value: 'this_weekend' },
-	{ label: __( 'Next week', 'my-plugin' ), value: 'next_week' },
-	{ label: __( 'Next weekend', 'my-plugin' ), value: 'next_weekend' },
-	{ label: __( 'This month', 'my-plugin' ), value: 'this_month' },
+	{ label: __( 'Any date', 'juntavio-events' ), value: '' },
+	{ label: __( 'Today', 'juntavio-events' ), value: 'today' },
+	{ label: __( 'Tomorrow', 'juntavio-events' ), value: 'tomorrow' },
+	{ label: __( 'This week', 'juntavio-events' ), value: 'this_week' },
+	{ label: __( 'This weekend', 'juntavio-events' ), value: 'this_weekend' },
+	{ label: __( 'Next week', 'juntavio-events' ), value: 'next_week' },
+	{ label: __( 'Next weekend', 'juntavio-events' ), value: 'next_weekend' },
+	{ label: __( 'This month', 'juntavio-events' ), value: 'this_month' },
 ];
 
 /**
  * Loads categories from the plugin's editor-only REST proxy and renders them as
  * checkboxes. Selected ids are stored back into the block's `categories`
  * attribute as a comma-separated string.
+ *
+ * @param {Object}   props          Component props.
+ * @param {string}   props.selected Comma-separated selected category ids.
+ * @param {string}   props.locale   Locale used to load category titles.
+ * @param {Function} props.onChange Called with the new comma-separated ids.
+ * @return {Element} Category checkboxes, a spinner, or a notice.
  */
 function CategoryPicker( { selected, locale, onChange } ) {
 	const [ items, setItems ] = useState( null );
@@ -58,7 +64,13 @@ function CategoryPicker( { selected, locale, onChange } ) {
 			} )
 			.catch( ( err ) => {
 				if ( active ) {
-					setError( err.message || __( 'Could not load categories.', 'my-plugin' ) );
+					setError(
+						err.message ||
+							__(
+								'Could not load categories.',
+								'juntavio-events'
+							)
+					);
 				}
 			} );
 
@@ -68,7 +80,10 @@ function CategoryPicker( { selected, locale, onChange } ) {
 	}, [ locale ] );
 
 	const selectedIds = selected
-		? selected.split( ',' ).map( ( s ) => s.trim() ).filter( Boolean )
+		? selected
+				.split( ',' )
+				.map( ( s ) => s.trim() )
+				.filter( Boolean )
 		: [];
 
 	const toggle = ( id, checked ) => {
@@ -92,7 +107,7 @@ function CategoryPicker( { selected, locale, onChange } ) {
 		return <Spinner />;
 	}
 	if ( items.length === 0 ) {
-		return <p>{ __( 'No categories available.', 'my-plugin' ) }</p>;
+		return <p>{ __( 'No categories available.', 'juntavio-events' ) }</p>;
 	}
 
 	return items.map( ( category ) => (
@@ -136,102 +151,151 @@ export default function Edit( { attributes, setAttributes } ) {
 	return (
 		<>
 			<InspectorControls>
-				<PanelBody title={ __( 'Query', 'my-plugin' ) }>
+				<PanelBody title={ __( 'Query', 'juntavio-events' ) }>
 					<RangeControl
-						label={ __( 'Number of events', 'my-plugin' ) }
+						label={ __( 'Number of events', 'juntavio-events' ) }
 						value={ limit }
-						onChange={ ( value ) => setAttributes( { limit: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { limit: value } )
+						}
 						min={ 1 }
 						max={ 100 }
 					/>
 					<SelectControl
-						label={ __( 'Date', 'my-plugin' ) }
+						label={ __( 'Date', 'juntavio-events' ) }
 						value={ dateFilter }
 						options={ DATE_OPTIONS }
-						onChange={ ( value ) => setAttributes( { dateFilter: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { dateFilter: value } )
+						}
 					/>
 					<SelectControl
-						label={ __( 'Sort by', 'my-plugin' ) }
+						label={ __( 'Sort by', 'juntavio-events' ) }
 						value={ sort }
 						options={ [
-							{ label: __( 'Soonest first', 'my-plugin' ), value: 'date' },
-							{ label: __( 'Recently added', 'my-plugin' ), value: 'newest' },
+							{
+								label: __( 'Soonest first', 'juntavio-events' ),
+								value: 'date',
+							},
+							{
+								label: __(
+									'Recently added',
+									'juntavio-events'
+								),
+								value: 'newest',
+							},
 						] }
-						onChange={ ( value ) => setAttributes( { sort: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { sort: value } )
+						}
 					/>
 					<ToggleControl
-						label={ __( 'Filter by category', 'my-plugin' ) }
+						label={ __( 'Filter by category', 'juntavio-events' ) }
 						checked={ filterByCategory }
-						onChange={ ( value ) => setAttributes( { filterByCategory: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { filterByCategory: value } )
+						}
 					/>
 					{ filterByCategory && (
 						<CategoryPicker
 							selected={ categories }
 							locale={ locale }
-							onChange={ ( value ) => setAttributes( { categories: value } ) }
+							onChange={ ( value ) =>
+								setAttributes( { categories: value } )
+							}
 						/>
 					) }
 					<ToggleControl
-						label={ __( 'Free events only', 'my-plugin' ) }
+						label={ __( 'Free events only', 'juntavio-events' ) }
 						checked={ isFree }
-						onChange={ ( value ) => setAttributes( { isFree: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { isFree: value } )
+						}
 					/>
 					<SelectControl
-						label={ __( 'Locale override', 'my-plugin' ) }
+						label={ __( 'Locale override', 'juntavio-events' ) }
 						value={ locale }
 						options={ [
-							{ label: __( 'Site default', 'my-plugin' ), value: '' },
+							{
+								label: __( 'Site default', 'juntavio-events' ),
+								value: '',
+							},
 							{ label: 'English (en)', value: 'en' },
 							{ label: 'Deutsch (de)', value: 'de' },
 							{ label: 'Nederlands (nl)', value: 'nl' },
 						] }
-						onChange={ ( value ) => setAttributes( { locale: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { locale: value } )
+						}
 					/>
 				</PanelBody>
-				<PanelBody title={ __( 'Display', 'my-plugin' ) } initialOpen={ false }>
+				<PanelBody
+					title={ __( 'Display', 'juntavio-events' ) }
+					initialOpen={ false }
+				>
 					<RangeControl
-						label={ __( 'Columns', 'my-plugin' ) }
+						label={ __( 'Columns', 'juntavio-events' ) }
 						value={ columns }
-						onChange={ ( value ) => setAttributes( { columns: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { columns: value } )
+						}
 						min={ 1 }
 						max={ 6 }
 					/>
 					<ToggleControl
-						label={ __( 'Show images', 'my-plugin' ) }
+						label={ __( 'Show images', 'juntavio-events' ) }
 						checked={ showImage }
-						onChange={ ( value ) => setAttributes( { showImage: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { showImage: value } )
+						}
 					/>
 					<ToggleControl
-						label={ __( 'Allow detail page', 'my-plugin' ) }
-						help={ __( 'When on, cards link to a full event page (needs the events:detail API scope). When off, cards are not clickable and the detail page is disabled.', 'my-plugin' ) }
+						label={ __( 'Allow detail page', 'juntavio-events' ) }
+						help={ __(
+							'When on, cards link to a full event page (needs the events:detail API scope). When off, cards are not clickable and the detail page is disabled.',
+							'juntavio-events'
+						) }
 						checked={ enableDetail }
-						onChange={ ( value ) => setAttributes( { enableDetail: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { enableDetail: value } )
+						}
 					/>
 					<RangeControl
-						label={ __( 'Excerpt length (0 = off)', 'my-plugin' ) }
+						label={ __(
+							'Excerpt length (0 = off)',
+							'juntavio-events'
+						) }
 						value={ excerptLength }
-						onChange={ ( value ) => setAttributes( { excerptLength: value } ) }
+						onChange={ ( value ) =>
+							setAttributes( { excerptLength: value } )
+						}
 						min={ 0 }
 						max={ 500 }
 						step={ 10 }
 					/>
 				</PanelBody>
-				<PanelBody title={ __( 'Visitor filters', 'my-plugin' ) } initialOpen={ false }>
+				<PanelBody
+					title={ __( 'Visitor filters', 'juntavio-events' ) }
+					initialOpen={ false }
+				>
 					<p className="jv-events-help">
-						{ __( 'Filters shown above the grid so visitors can narrow the events themselves.', 'my-plugin' ) }
+						{ __(
+							'Filters shown above the grid so visitors can narrow the events themselves.',
+							'juntavio-events'
+						) }
 					</p>
 					<ToggleControl
-						label={ __( 'Categories', 'my-plugin' ) }
+						label={ __( 'Categories', 'juntavio-events' ) }
 						checked={ userFilters.includes( 'categories' ) }
 						onChange={ ( on ) => toggleFilter( 'categories', on ) }
 					/>
 					<ToggleControl
-						label={ __( 'Date', 'my-plugin' ) }
+						label={ __( 'Date', 'juntavio-events' ) }
 						checked={ userFilters.includes( 'date' ) }
 						onChange={ ( on ) => toggleFilter( 'date', on ) }
 					/>
 					<ToggleControl
-						label={ __( 'Free only', 'my-plugin' ) }
+						label={ __( 'Free only', 'juntavio-events' ) }
 						checked={ userFilters.includes( 'free' ) }
 						onChange={ ( on ) => toggleFilter( 'free', on ) }
 					/>

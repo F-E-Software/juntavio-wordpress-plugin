@@ -1,6 +1,6 @@
 {
-	"name": "wonderlight800/my-plugin",
-	"description": "A custom WordPress block plugin.",
+	"name": "wonderlight800/juntavio-events",
+	"description": "Display events from the Juntavio city API as a WordPress block and shortcode.",
 	"type": "wordpress-plugin",
 	"license": "GPL-2.0-or-later",
 	"require": {

@@ -18,6 +18,7 @@
 }
 
 @media (max-width: 782px) {
+
 	.jv-events__grid {
 		grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
 	}
@@ -33,7 +34,7 @@
 	margin: 0 0 1.5rem;
 	padding: 1rem 1.25rem;
 	border: 1px solid rgba(0, 0, 0, 0.12);
-	border: 1px solid color-mix(in srgb, currentColor 15%, transparent);
+	border: 1px solid color-mix(in srgb, currentcolor 15%, transparent);
 	border-radius: 0.75rem;
 	font-size: 0.9375rem;
 }
@@ -70,7 +71,7 @@
 	align-items: center;
 	padding: 0.35rem 0.8rem;
 	border: 1px solid rgba(0, 0, 0, 0.2);
-	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
 	border-radius: 999px;
 	font-size: 0.85rem;
 	line-height: 1.2;
@@ -89,14 +90,14 @@
 }
 
 .jv-events__chip:hover {
-	border-color: color-mix(in srgb, currentColor 45%, transparent);
+	border-color: color-mix(in srgb, currentcolor 45%, transparent);
 }
 
 .jv-events__chip:has(input:checked) {
 	font-weight: 600;
 	background: rgba(0, 0, 0, 0.08);
-	background: color-mix(in srgb, currentColor 12%, transparent);
-	border-color: color-mix(in srgb, currentColor 55%, transparent);
+	background: color-mix(in srgb, currentcolor 12%, transparent);
+	border-color: color-mix(in srgb, currentcolor 55%, transparent);
 }
 
 .jv-events__chip:has(input:focus-visible) {
@@ -113,7 +114,7 @@
 .jv-events__filter select {
 	padding: 0.45rem 0.6rem;
 	border: 1px solid rgba(0, 0, 0, 0.25);
-	border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
+	border: 1px solid color-mix(in srgb, currentcolor 25%, transparent);
 	border-radius: 0.4rem;
 	background: transparent;
 	color: inherit;

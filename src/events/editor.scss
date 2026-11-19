@@ -1,0 +1,10 @@
+/**
+ * Editor-only styles for the Juntavio Events block.
+ *
+ * The front-end stylesheet (assets/events.css) is also loaded in the editor
+ * canvas via block.json, so this only covers editor-specific tweaks.
+ */
+
+.wp-block-juntavio-events {
+	min-height: 2rem;
+}

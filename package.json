@@ -1,10 +1,21 @@
 {
-	"name": "my-plugin",
+	"name": "juntavio-events",
 	"version": "0.1.0",
-	"description": "A custom WordPress block plugin.",
-	"author": "The WordPress Contributors",
+	"description": "Display events from the Juntavio city API as a WordPress block and shortcode.",
+	"author": "Fabian Kleine",
 	"license": "GPL-2.0-or-later",
-	"main": "build/index.js",
+	"private": true,
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/Fabian-Kleine/juntavio-wordpress-plugin.git"
+	},
+	"files": [
+		"juntavio-events.php",
+		"readme.txt",
+		"assets",
+		"build",
+		"includes"
+	],
 	"scripts": {
 		"build": "wp-scripts build --blocks-manifest",
 		"format": "wp-scripts format",
@@ -17,13 +28,15 @@
 		"env:start": "wp-env start",
 		"env:stop": "wp-env stop"
 	},
-	"dependencies": {
-		"@wordpress/block-editor": "latest",
-		"@wordpress/blocks": "latest",
-		"@wordpress/i18n": "latest"
-	},
 	"devDependencies": {
+		"@wordpress/api-fetch": "^8.2.0",
+		"@wordpress/block-editor": "^20.1.0",
+		"@wordpress/blocks": "^17.2.0",
+		"@wordpress/components": "^45.0.0",
+		"@wordpress/element": "^10.2.0",
 		"@wordpress/env": "^11.14.0",
-		"@wordpress/scripts": "^34.2.0"
+		"@wordpress/i18n": "^7.2.0",
+		"@wordpress/scripts": "^34.2.0",
+		"@wordpress/server-side-render": "^7.2.0"
 	}
 }

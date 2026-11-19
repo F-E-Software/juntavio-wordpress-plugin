@@ -4,13 +4,14 @@
  * Description:       Display events from the Juntavio city API as a block and shortcode, with cached API requests.
  * Version:           0.1.0
  * Requires at least: 6.8
- * Requires PHP:      7.4
- * Author:            The WordPress Contributors
+ * Requires PHP:      8.0
+ * Author:            Fabian Kleine
+ * Plugin URI:        https://github.com/Fabian-Kleine/juntavio-wordpress-plugin
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:       my-plugin
+ * Text Domain:       juntavio-events
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -161,7 +162,7 @@ function juntavio_events_rest_categories( WP_REST_Request $request ) {
 	if ( ! JV_Events_Settings::is_configured() ) {
 		return new WP_Error(
 			'jv_not_configured',
-			__( 'Add your API key under Settings → Juntavio Events.', 'my-plugin' ),
+			__( 'Add your API key under Settings → Juntavio Events.', 'juntavio-events' ),
 			array( 'status' => 400 )
 		);
 	}
@@ -189,14 +190,16 @@ function juntavio_events_rest_categories( WP_REST_Request $request ) {
 }
 
 /**
- * Registers the block(s) metadata from the `blocks-manifest.php` and registers the block type(s)
- * based on the registered block metadata. Behind the scenes, it registers also all assets so they can be enqueued
- * through the block editor in the corresponding context.
+ * Registers the Juntavio Events block from the build manifest.
+ *
+ * Uses the WP 6.8 metadata-collection API, which registers the block type and
+ * its editor assets in one call.
  *
  * @see https://make.wordpress.org/core/2025/03/13/more-efficient-block-type-registration-in-6-8/
- * @see https://make.wordpress.org/core/2024/10/17/new-block-type-registration-apis-to-improve-performance-in-wordpress-6-7/
+ *
+ * @return void
  */
-function create_block_my_plugin_block_init() {
+function juntavio_events_register_block() {
 	wp_register_block_types_from_metadata_collection( __DIR__ . '/build', __DIR__ . '/build/blocks-manifest.php' );
 }
-add_action( 'init', 'create_block_my_plugin_block_init' );
+add_action( 'init', 'juntavio_events_register_block' );

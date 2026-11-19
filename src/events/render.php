@@ -2,7 +2,7 @@
 /**
  * Server-side render for the Juntavio Events block.
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  *
  * @var array    $attributes Block attributes.
  * @var string   $content    Inner block content (unused).

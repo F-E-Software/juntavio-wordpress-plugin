@@ -2,7 +2,7 @@
 /**
  * Caching layer in front of the Juntavio API client.
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  */
 
 if ( ! defined( 'ABSPATH' ) ) {

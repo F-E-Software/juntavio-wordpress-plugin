@@ -2,7 +2,7 @@
 /**
  * Shared HTML rendering for the Juntavio Events block and shortcode.
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -37,7 +37,7 @@ class JV_Events_Render {
 
 		if ( ! JV_Events_Settings::is_configured() ) {
 			return self::admin_notice(
-				__( 'Juntavio Events: add your API key under Settings → Juntavio Events.', 'my-plugin' )
+				__( 'Juntavio Events: add your API key under Settings → Juntavio Events.', 'juntavio-events' )
 			);
 		}
 
@@ -67,7 +67,7 @@ class JV_Events_Render {
 			return $filters_html . self::admin_notice(
 				sprintf(
 					/* translators: %s: error message from the API. */
-					__( 'Juntavio Events could not load: %s', 'my-plugin' ),
+					__( 'Juntavio Events could not load: %s', 'juntavio-events' ),
 					$data->get_error_message()
 				)
 			);
@@ -75,7 +75,7 @@ class JV_Events_Render {
 
 		$events = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
 		if ( empty( $events ) ) {
-			return $filters_html . '<p class="jv-events__empty">' . esc_html__( 'No matching events.', 'my-plugin' ) . '</p>';
+			return $filters_html . '<p class="jv-events__empty">' . esc_html__( 'No matching events.', 'juntavio-events' ) . '</p>';
 		}
 
 		$category_map = self::category_map( $locale );
@@ -162,7 +162,7 @@ class JV_Events_Render {
 			$map = self::category_map( $locale );
 			if ( ! empty( $map ) ) {
 				$chosen = array_map( 'strval', $selected['categories'] );
-				$html  .= '<fieldset class="jv-events__filter-group"><legend>' . esc_html__( 'Categories', 'my-plugin' ) . '</legend>';
+				$html  .= '<fieldset class="jv-events__filter-group"><legend>' . esc_html__( 'Categories', 'juntavio-events' ) . '</legend>';
 				$html  .= '<div class="jv-events__chips">';
 				foreach ( $map as $id => $title ) {
 					$checked = in_array( (string) $id, $chosen, true ) ? ' checked' : '';
@@ -173,7 +173,7 @@ class JV_Events_Render {
 		}
 
 		if ( in_array( 'date', $user_filters, true ) ) {
-			$html .= '<div class="jv-events__filter"><label for="jv-events-date">' . esc_html__( 'Date', 'my-plugin' ) . '</label>';
+			$html .= '<div class="jv-events__filter"><label for="jv-events-date">' . esc_html__( 'Date', 'juntavio-events' ) . '</label>';
 			$html .= '<select id="jv-events-date" name="jv_date">';
 			foreach ( self::date_options() as $value => $label ) {
 				$is_sel = ( $selected['date'] === $value ) ? ' selected' : '';
@@ -185,12 +185,12 @@ class JV_Events_Render {
 		if ( in_array( 'free', $user_filters, true ) ) {
 			$checked = $selected['free'] ? ' checked' : '';
 			$html   .= '<label class="jv-events__chip jv-events__chip--standalone"><input type="checkbox" name="jv_free" value="1"' . $checked . ' /><span>'
-				. esc_html__( 'Free only', 'my-plugin' ) . '</span></label>';
+				. esc_html__( 'Free only', 'juntavio-events' ) . '</span></label>';
 		}
 
 		$html .= '<div class="jv-events__filter-actions">';
-		$html .= '<button type="submit" class="jv-events__filter-submit">' . esc_html__( 'Filter', 'my-plugin' ) . '</button>';
-		$html .= '<a class="jv-events__filter-reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Reset', 'my-plugin' ) . '</a>';
+		$html .= '<button type="submit" class="jv-events__filter-submit">' . esc_html__( 'Filter', 'juntavio-events' ) . '</button>';
+		$html .= '<a class="jv-events__filter-reset" href="' . esc_url( $action ) . '">' . esc_html__( 'Reset', 'juntavio-events' ) . '</a>';
 		$html .= '</div></form>';
 
 		return $html;
@@ -203,14 +203,14 @@ class JV_Events_Render {
 	 */
 	private static function date_options() {
 		return array(
-			''             => __( 'Any date', 'my-plugin' ),
-			'today'        => __( 'Today', 'my-plugin' ),
-			'tomorrow'     => __( 'Tomorrow', 'my-plugin' ),
-			'this_week'    => __( 'This week', 'my-plugin' ),
-			'this_weekend' => __( 'This weekend', 'my-plugin' ),
-			'next_week'    => __( 'Next week', 'my-plugin' ),
-			'next_weekend' => __( 'Next weekend', 'my-plugin' ),
-			'this_month'   => __( 'This month', 'my-plugin' ),
+			''             => __( 'Any date', 'juntavio-events' ),
+			'today'        => __( 'Today', 'juntavio-events' ),
+			'tomorrow'     => __( 'Tomorrow', 'juntavio-events' ),
+			'this_week'    => __( 'This week', 'juntavio-events' ),
+			'this_weekend' => __( 'This weekend', 'juntavio-events' ),
+			'next_week'    => __( 'Next week', 'juntavio-events' ),
+			'next_weekend' => __( 'Next weekend', 'juntavio-events' ),
+			'this_month'   => __( 'This month', 'juntavio-events' ),
 		);
 	}
 
@@ -350,7 +350,7 @@ class JV_Events_Render {
 			$meta[] = '<span class="jv-events__location">' . esc_html( $location ) . '</span>';
 		}
 		if ( $is_free ) {
-			$meta[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'my-plugin' ) . '</span>';
+			$meta[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'juntavio-events' ) . '</span>';
 		}
 		if ( ! empty( $meta ) ) {
 			$html .= '<p class="jv-events__meta">' . implode( ' ', $meta ) . '</p>';
@@ -425,12 +425,12 @@ class JV_Events_Render {
 			$error_data = $data->get_error_data();
 			$status     = is_array( $error_data ) && isset( $error_data['status'] ) ? (int) $error_data['status'] : 0;
 			if ( 404 === $status ) {
-				return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'my-plugin' ) . '</p>';
+				return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'juntavio-events' ) . '</p>';
 			}
 			return $back . self::admin_notice(
 				sprintf(
 					/* translators: %s: error message from the API. */
-					__( 'Juntavio Events could not load this event: %s', 'my-plugin' ),
+					__( 'Juntavio Events could not load this event: %s', 'juntavio-events' ),
 					$data->get_error_message()
 				)
 			);
@@ -438,7 +438,7 @@ class JV_Events_Render {
 
 		$event = isset( $data['data'] ) && is_array( $data['data'] ) ? $data['data'] : array();
 		if ( empty( $event ) ) {
-			return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'my-plugin' ) . '</p>';
+			return $back . '<p class="jv-events__empty">' . esc_html__( 'This event could not be found.', 'juntavio-events' ) . '</p>';
 		}
 
 		$category_map = self::category_map( $locale );
@@ -452,7 +452,7 @@ class JV_Events_Render {
 	 */
 	private static function back_link() {
 		return '<p class="jv-events__back"><a href="' . esc_url( remove_query_arg( 'jv_event' ) ) . '">'
-			. esc_html__( '← Back to events', 'my-plugin' ) . '</a></p>';
+			. esc_html__( '← Back to events', 'juntavio-events' ) . '</a></p>';
 	}
 
 	/**
@@ -495,7 +495,7 @@ class JV_Events_Render {
 			$pills[] = '<span class="jv-events__category">' . esc_html( $category ) . '</span>';
 		}
 		if ( $is_free ) {
-			$pills[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'my-plugin' ) . '</span>';
+			$pills[] = '<span class="jv-events__badge">' . esc_html__( 'Free', 'juntavio-events' ) . '</span>';
 		}
 		if ( ! empty( $pills ) ) {
 			$html .= '<p class="jv-events__meta">' . implode( ' ', $pills ) . '</p>';
@@ -521,7 +521,7 @@ class JV_Events_Render {
 					'https://www.openstreetmap.org/'
 				);
 				$html   .= ' <a class="jv-events__map" href="' . esc_url( $map_url ) . '" target="_blank" rel="noopener noreferrer">'
-					. esc_html__( 'View map', 'my-plugin' ) . '</a>';
+					. esc_html__( 'View map', 'juntavio-events' ) . '</a>';
 			}
 			$html .= '</p>';
 		}
@@ -534,7 +534,7 @@ class JV_Events_Render {
 
 		if ( '' !== $external ) {
 			$html .= '<p><a class="jv-events__external" href="' . esc_url( $external ) . '" target="_blank" rel="noopener noreferrer">'
-				. esc_html__( 'Visit event page', 'my-plugin' ) . '</a></p>';
+				. esc_html__( 'Visit event page', 'juntavio-events' ) . '</a></p>';
 		}
 
 		$html .= '</div></article>';

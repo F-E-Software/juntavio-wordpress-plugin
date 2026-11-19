@@ -2,7 +2,7 @@
 /**
  * HTTP client for the Juntavio public events API.
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -91,7 +91,7 @@ class JV_Events_Client {
 	 */
 	public function test_connection() {
 		if ( '' === $this->api_key ) {
-			return new WP_Error( 'jv_no_key', __( 'No API key is configured yet.', 'my-plugin' ) );
+			return new WP_Error( 'jv_no_key', __( 'No API key is configured yet.', 'juntavio-events' ) );
 		}
 
 		$response = $this->request( '/events', array( 'limit' => 1 ) );
@@ -120,10 +120,10 @@ class JV_Events_Client {
 	 */
 	private function request( $path, array $params = array() ) {
 		if ( '' === $this->base_url ) {
-			return new WP_Error( 'jv_no_base_url', __( 'No API base URL is configured.', 'my-plugin' ) );
+			return new WP_Error( 'jv_no_base_url', __( 'No API base URL is configured.', 'juntavio-events' ) );
 		}
 		if ( '' === $this->api_key ) {
-			return new WP_Error( 'jv_no_key', __( 'No API key is configured.', 'my-plugin' ) );
+			return new WP_Error( 'jv_no_key', __( 'No API key is configured.', 'juntavio-events' ) );
 		}
 
 		$url = $this->base_url . $path;
@@ -148,7 +148,7 @@ class JV_Events_Client {
 				'jv_network',
 				sprintf(
 					/* translators: %s: underlying network error message. */
-					__( 'Could not reach the Juntavio API: %s', 'my-plugin' ),
+					__( 'Could not reach the Juntavio API: %s', 'juntavio-events' ),
 					$response->get_error_message()
 				)
 			);
@@ -162,7 +162,7 @@ class JV_Events_Client {
 
 		if ( $code >= 200 && $code < 300 ) {
 			if ( ! is_array( $decoded ) ) {
-				return new WP_Error( 'jv_bad_json', __( 'The API returned a response that could not be read.', 'my-plugin' ) );
+				return new WP_Error( 'jv_bad_json', __( 'The API returned a response that could not be read.', 'juntavio-events' ) );
 			}
 			return array(
 				'code'    => $code,
@@ -189,7 +189,7 @@ class JV_Events_Client {
 		if ( '' === $message ) {
 			$message = sprintf(
 				/* translators: %d: HTTP status code. */
-				__( 'The API responded with status %d.', 'my-plugin' ),
+				__( 'The API responded with status %d.', 'juntavio-events' ),
 				$code
 			);
 		}

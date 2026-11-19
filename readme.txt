@@ -1,55 +1,66 @@
-=== My Plugin ===
-Contributors:      The WordPress Contributors
-Tags:              block
+=== Juntavio Events ===
+Tags:              events, calendar, block, shortcode, juntavio
+Requires at least: 6.8
 Tested up to:      6.8
+Requires PHP:      8.0
 Stable tag:        0.1.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-A custom WordPress block plugin.
+Display events from the Juntavio city API as a block and shortcode, with cached API requests.
 
 == Description ==
 
-This is the long description. No limit, and you can use Markdown (as well as in the following sections).
+Juntavio Events shows the upcoming events of your Juntavio city on any page, as a Gutenberg block or with the `[juntavio_events]` shortcode.
 
-For backwards compatibility, if this section is missing, the full length of the short description will be used, and
-Markdown parsed.
+* Responsive event grid with images, dates, locations, category pills and a "Free" badge.
+* Optional single-event detail page with the full description, map link and external link.
+* Optional visitor filters (categories, date, free only) shown above the grid.
+* Editor controls for number of events, date range, sort order, categories, locale, columns and excerpt length.
+* All API requests run on the server. Your API key is never sent to the browser.
+* Responses are cached (12 minutes by default). If the API is briefly unavailable or rate-limited, the last good copy is shown instead of an error.
 
 == Installation ==
 
-This section describes how to install the plugin and get it working.
+1. Download `juntavio-events.zip` from the latest GitHub release.
+2. In WordPress, go to Plugins > Add New > Upload Plugin and upload the zip, then activate it.
+3. Go to Settings > Juntavio Events, paste your Juntavio API key (`jvk_...`) and click "Test connection".
+4. Add the "Juntavio Events" block to a page, or use the `[juntavio_events]` shortcode.
 
-e.g.
+== Shortcode ==
 
-1. Upload the plugin files to the `/wp-content/plugins/my-plugin` directory, or install the plugin through the WordPress plugins screen directly.
-1. Activate the plugin through the 'Plugins' screen in WordPress
+`[juntavio_events]` accepts these attributes:
 
+* `limit` (default 6): number of events.
+* `categories`: comma-separated category ids.
+* `date`: `today`, `tomorrow`, `this_week`, `this_weekend`, `next_week`, `next_weekend`, `this_month` or `custom_date`.
+* `customdate`: `YYYY-MM-DD`, used with `date="custom_date"`.
+* `free` (default false): only free events.
+* `sort` (default `date`): `date` or `newest`.
+* `locale`: `en`, `de` or `nl`. Defaults to the site setting.
+* `excerpt` (default 0): description excerpt length, 1 to 500 characters.
+* `image` (default true): show event images.
+* `columns` (default 3): grid columns.
+* `detail` (default true): link cards to the event detail page.
+* `filters`: comma-separated visitor filters to show: `categories`, `date`, `free`.
+
+Example: `[juntavio_events limit="9" date="this_weekend" filters="categories,date"]`
 
 == Frequently Asked Questions ==
 
-= A question that someone might have =
+= Where do I get an API key? =
 
-An answer to that question.
+API keys are created in the admin area of your Juntavio city. The key is bound to one city, so the plugin always shows that city's events.
 
-= What about foo bar? =
+= The detail page shows an error =
 
-Answer to foo bar dilemma.
+The detail page needs a key with the `events:detail` scope. Turn off "Allow detail page" in the block (or use `detail="false"`) if your key only has `events:read`.
 
-== Screenshots ==
+= How do I see new events right away? =
 
-1. This screen shot description corresponds to screenshot-1.(png|jpg|jpeg|gif). Note that the screenshot is taken from
-the /assets directory or the directory that contains the stable readme.txt (tags or trunk). Screenshots in the /assets
-directory take precedence. For example, `/assets/screenshot-1.png` would win over `/tags/4.3/screenshot-1.png`
-(or jpg, jpeg, gif).
-2. This is the second screen shot
+Click "Flush cache" under Settings > Juntavio Events. Saving the settings also clears the cache.
 
 == Changelog ==
 
 = 0.1.0 =
-* Release
-
-== Arbitrary section ==
-
-You may provide arbitrary sections, in the same format as the ones above. This may be of use for extremely complicated
-plugins where more information needs to be conveyed that doesn't fit into the categories of "description" or
-"installation." Arbitrary sections will be shown below the built-in sections outlined above.
+* First release: events block and shortcode, settings page, cached API client, detail view and visitor filters.

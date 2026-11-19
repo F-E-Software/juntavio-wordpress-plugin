@@ -44,18 +44,19 @@ duration (default **12 minutes**, since the API itself caches ~10 minutes).
 ## Architecture
 
 ```
-my-plugin/
-├── my-plugin.php                       # bootstrap, constants, requires, hooks
+juntavio-events/
+├── juntavio-events.php                 # bootstrap, constants, requires, hooks
 ├── includes/
 │   ├── class-jv-events-client.php      # HTTP: wp_remote_get + Bearer, error normalization
 │   ├── class-jv-events-cache.php       # transients: key hashing, TTL, stale fallback
 │   ├── class-jv-events-settings.php    # admin settings page + Settings API
-│   └── class-jv-events-render.php      # shared HTML renderer (Phase 2)
-├── src/events-block/                   # dynamic Gutenberg block (Phase 2)
+│   └── class-jv-events-render.php      # shared HTML renderer
+├── assets/events.css                   # front-end styles (also loaded in the editor)
+├── src/events/                         # dynamic Gutenberg block
 │   ├── block.json                      # attributes + "render": "file:./render.php"
 │   ├── edit.js                         # InspectorControls + <ServerSideRender>
 │   └── render.php                      # server render → cache → client → renderer
-└── (build/, composer, phpcs, wp-env)
+└── (build/ is generated, not committed; composer, phpcs, wp-env)
 ```
 
 ### Caching design (core requirement)
@@ -81,14 +82,26 @@ my-plugin/
 
 1. **Core — client + cache + settings.** ✅ Done.
    - Files: `includes/class-jv-events-{client,cache,settings}.php`, bootstrap in
-     `my-plugin.php`. Option `juntavio_events_settings`, cache-version option
+     `juntavio-events.php`. Option `juntavio_events_settings`, cache-version option
      `juntavio_events_cache_version`. Settings page with base URL, key, cache
      duration, locale, default limit, plus Test connection + Flush cache.
    - Verified: PHPCS clean, loads in wp-env, client error-path returns clean
      `WP_Error`.
-2. **CMS element — dynamic block + shortcode** using the shared renderer.
+2. **CMS element — dynamic block + shortcode** using the shared renderer. ✅ Done.
 3. **Polish** — category selector, empty/error states, i18n, PHPCS pass.
-4. **Optional** — single-event detail view (`/events/{id}`).
+   - ✅ Category selector (editor REST proxy), empty/error states, visitor
+     filters, category pills.
+   - ✅ Template leftovers removed: text domain `juntavio-events`, main file
+     `juntavio-events.php`, block source in `src/events/`.
+   - ⬜ i18n: `Domain Path` + `languages/`, a `.pot` file, and loading bundled
+     translations for PHP and the block script.
+   - ⬜ Per-block cache duration override (promised in the caching design).
+   - ⬜ `custom_date` option in the block editor (shortcode already has it).
+   - ⬜ `uninstall.php` to delete the options and cached transients.
+4. **Optional** — single-event detail view (`/events/{id}`). ✅ Done.
+5. **Release:** GitHub Actions workflow (`.github/workflows/release.yml`)
+   lints, builds and zips the plugin; a `v*` tag publishes a GitHub Release
+   with `juntavio-events.zip`. ✅ Done.
 
 ## Testing
 
@@ -99,9 +112,22 @@ generated from its admin (needs a public city + demo data), or use a real
 
 ## Local dev environment
 
-- Node (nvm) / Composer / PHP native in Ubuntu (WSL); plugin lives at
-  `~/projects/my-plugin`.
+- Node / Composer / PHP; Docker for wp-env.
+- `.wp-env.json` defines `JV_EVENTS_API_BASE_URL` as
+  `http://host.docker.internal:3000/api/public/v1`, so the dev site talks to a
+  Juntavio running on the host. While the constant is set, the base URL field
+  on the settings page is read-only. Production sites leave it undefined.
 - `npm start` — JS/CSS watch build.
 - `npm run env:start` / `env:stop` — wp-env local WordPress at
   `http://localhost:8888` (admin / password).
 - `composer lint:php` / `composer lint:php:fix` — PHPCS / PHPCBF.
+- `npm run plugin-zip`: builds `juntavio-events.zip` from the `files` list in
+  `package.json` (run `npm run build` first).
+
+## Releasing
+
+1. Bump the version in `juntavio-events.php` (header + `JV_EVENTS_VERSION`),
+   `readme.txt` (`Stable tag`), `package.json` and `src/events/block.json`.
+2. Commit, then tag and push: `git tag v0.2.0 && git push origin v0.2.0`.
+3. The workflow checks all versions match the tag and attaches the zip to a new
+   GitHub Release.

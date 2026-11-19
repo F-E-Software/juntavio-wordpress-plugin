@@ -25,9 +25,13 @@
 		"showImage": { "type": "boolean", "default": true },
 		"columns": { "type": "number", "default": 3 },
 		"enableDetail": { "type": "boolean", "default": true },
-		"userFilters": { "type": "array", "items": { "type": "string" }, "default": [] }
+		"userFilters": {
+			"type": "array",
+			"items": { "type": "string" },
+			"default": []
+		}
 	},
-	"textdomain": "my-plugin",
+	"textdomain": "juntavio-events",
 	"editorScript": "file:./index.js",
 	"editorStyle": [ "file:./index.css", "juntavio-events" ],
 	"render": "file:./render.php"

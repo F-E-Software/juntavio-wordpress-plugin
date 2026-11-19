@@ -2,7 +2,7 @@
 /**
  * Settings screen and stored configuration for the Juntavio Events plugin.
  *
- * @package CreateBlock
+ * @package JuntavioEvents
  */
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -78,9 +78,9 @@ class JV_Events_Settings {
 	 */
 	public static function locales() {
 		return array(
-			'en' => __( 'English', 'my-plugin' ),
-			'de' => __( 'Deutsch', 'my-plugin' ),
-			'nl' => __( 'Nederlands', 'my-plugin' ),
+			'en' => __( 'English', 'juntavio-events' ),
+			'de' => __( 'Deutsch', 'juntavio-events' ),
+			'nl' => __( 'Nederlands', 'juntavio-events' ),
 		);
 	}
 
@@ -90,7 +90,29 @@ class JV_Events_Settings {
 	 * @return array<string,mixed>
 	 */
 	public static function all() {
-		return wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
+		$all = wp_parse_args( get_option( self::OPTION, array() ), self::defaults() );
+
+		$override = self::base_url_override();
+		if ( null !== $override ) {
+			$all['base_url'] = $override;
+		}
+
+		return $all;
+	}
+
+	/**
+	 * The base URL forced by the `JV_EVENTS_API_BASE_URL` constant, if defined.
+	 *
+	 * Lets a site (or the wp-env dev setup) pin the API endpoint in
+	 * wp-config.php, e.g. to reach a Juntavio running on the Docker host.
+	 *
+	 * @return string|null
+	 */
+	public static function base_url_override() {
+		if ( ! defined( 'JV_EVENTS_API_BASE_URL' ) || '' === (string) JV_EVENTS_API_BASE_URL ) {
+			return null;
+		}
+		return untrailingslashit( esc_url_raw( (string) JV_EVENTS_API_BASE_URL ) );
 	}
 
 	/**
@@ -130,8 +152,8 @@ class JV_Events_Settings {
 	 */
 	public function add_menu() {
 		add_options_page(
-			__( 'Juntavio Events', 'my-plugin' ),
-			__( 'Juntavio Events', 'my-plugin' ),
+			__( 'Juntavio Events', 'juntavio-events' ),
+			__( 'Juntavio Events', 'juntavio-events' ),
 			'manage_options',
 			self::MENU_SLUG,
 			array( $this, 'render_page' )
@@ -170,8 +192,14 @@ class JV_Events_Settings {
 		$current = self::all();
 		$clean   = array();
 
-		$base_url          = isset( $input['base_url'] ) ? esc_url_raw( trim( $input['base_url'] ) ) : '';
-		$clean['base_url'] = untrailingslashit( $base_url );
+		if ( null !== self::base_url_override() ) {
+			// The field is read-only while the constant is set; keep what is stored.
+			$stored            = get_option( self::OPTION, array() );
+			$clean['base_url'] = isset( $stored['base_url'] ) ? $stored['base_url'] : self::defaults()['base_url'];
+		} else {
+			$base_url          = isset( $input['base_url'] ) ? esc_url_raw( trim( $input['base_url'] ) ) : '';
+			$clean['base_url'] = '' !== $base_url ? untrailingslashit( $base_url ) : self::defaults()['base_url'];
+		}
 
 		$submitted_key = isset( $input['api_key'] ) ? trim( $input['api_key'] ) : '';
 		if ( '' === $submitted_key ) {
@@ -183,7 +211,7 @@ class JV_Events_Settings {
 			add_settings_error(
 				self::OPTION,
 				'invalid_api_key',
-				__( 'That API key does not look like a Juntavio key (jvk_…). It was not saved.', 'my-plugin' )
+				__( 'That API key does not look like a Juntavio key (jvk_…). It was not saved.', 'juntavio-events' )
 			);
 		}
 
@@ -228,7 +256,7 @@ class JV_Events_Settings {
 	 */
 	public function handle_flush() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'my-plugin' ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'juntavio-events' ) );
 		}
 		check_admin_referer( 'juntavio_events_flush' );
 
@@ -244,7 +272,7 @@ class JV_Events_Settings {
 	 */
 	public function handle_test() {
 		if ( ! current_user_can( 'manage_options' ) ) {
-			wp_die( esc_html__( 'You are not allowed to do this.', 'my-plugin' ) );
+			wp_die( esc_html__( 'You are not allowed to do this.', 'juntavio-events' ) );
 		}
 		check_admin_referer( 'juntavio_events_test' );
 
@@ -267,13 +295,13 @@ class JV_Events_Settings {
 		$rate  = isset( $result['rate_remaining'] ) ? (int) $result['rate_remaining'] : null;
 		$text  = sprintf(
 			/* translators: %d: number of events reported by the API. */
-			__( 'Connection OK. The API reports %d event(s) for this key.', 'my-plugin' ),
+			__( 'Connection OK. The API reports %d event(s) for this key.', 'juntavio-events' ),
 			$total
 		);
 		if ( null !== $rate ) {
 			$text .= ' ' . sprintf(
 				/* translators: %d: remaining requests in the current rate-limit window. */
-				__( 'Requests remaining this hour: %d.', 'my-plugin' ),
+				__( 'Requests remaining this hour: %d.', 'juntavio-events' ),
 				$rate
 			);
 		}
@@ -337,26 +365,46 @@ class JV_Events_Settings {
 		$this->render_action_notice();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Juntavio Events', 'my-plugin' ); ?></h1>
+			<h1><?php esc_html_e( 'Juntavio Events', 'juntavio-events' ); ?></h1>
 
 			<form action="options.php" method="post">
 				<?php settings_fields( self::GROUP ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
 						<th scope="row">
-							<label for="jv_base_url"><?php esc_html_e( 'API base URL', 'my-plugin' ); ?></label>
+							<label for="jv_base_url"><?php esc_html_e( 'API base URL', 'juntavio-events' ); ?></label>
 						</th>
 						<td>
-							<input name="<?php echo esc_attr( self::OPTION ); ?>[base_url]" id="jv_base_url"
-								type="url" class="regular-text" value="<?php echo esc_attr( $all['base_url'] ); ?>" />
-							<p class="description">
-								<?php esc_html_e( 'Default: https://juntavio.com/api/public/v1 — use http://localhost:3000/api/public/v1 for a local Juntavio.', 'my-plugin' ); ?>
-							</p>
+							<?php if ( null !== self::base_url_override() ) : ?>
+								<input id="jv_base_url" type="url" class="regular-text" readonly
+									value="<?php echo esc_attr( $all['base_url'] ); ?>" />
+								<p class="description">
+									<?php
+									printf(
+										/* translators: %s: name of the PHP constant. */
+										esc_html__( 'Set by the %s constant in wp-config.php.', 'juntavio-events' ),
+										'<code>JV_EVENTS_API_BASE_URL</code>'
+									);
+									?>
+								</p>
+							<?php else : ?>
+								<input name="<?php echo esc_attr( self::OPTION ); ?>[base_url]" id="jv_base_url"
+									type="url" class="regular-text" value="<?php echo esc_attr( $all['base_url'] ); ?>" />
+								<p class="description">
+									<?php
+									printf(
+										/* translators: %s: default API base URL. */
+										esc_html__( 'Default: %s', 'juntavio-events' ),
+										'<code>' . esc_html( self::defaults()['base_url'] ) . '</code>'
+									);
+									?>
+								</p>
+							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="jv_api_key"><?php esc_html_e( 'API key', 'my-plugin' ); ?></label>
+							<label for="jv_api_key"><?php esc_html_e( 'API key', 'juntavio-events' ); ?></label>
 						</th>
 						<td>
 							<input name="<?php echo esc_attr( self::OPTION ); ?>[api_key]" id="jv_api_key"
@@ -365,9 +413,9 @@ class JV_Events_Settings {
 							<p class="description">
 								<?php
 								if ( $has_key ) {
-									esc_html_e( 'A key is saved. Leave blank to keep it, or paste a new one to replace it.', 'my-plugin' );
+									esc_html_e( 'A key is saved. Leave blank to keep it, or paste a new one to replace it.', 'juntavio-events' );
 								} else {
-									esc_html_e( 'Paste your Juntavio API key (jvk_…). Stored server-side; never sent to the browser.', 'my-plugin' );
+									esc_html_e( 'Paste your Juntavio API key (jvk_…). Stored server-side; never sent to the browser.', 'juntavio-events' );
 								}
 								?>
 							</p>
@@ -375,19 +423,19 @@ class JV_Events_Settings {
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="jv_cache_ttl"><?php esc_html_e( 'Cache duration (seconds)', 'my-plugin' ); ?></label>
+							<label for="jv_cache_ttl"><?php esc_html_e( 'Cache duration (seconds)', 'juntavio-events' ); ?></label>
 						</th>
 						<td>
 							<input name="<?php echo esc_attr( self::OPTION ); ?>[cache_ttl]" id="jv_cache_ttl"
 								type="number" min="60" step="1" class="small-text" value="<?php echo esc_attr( $all['cache_ttl'] ); ?>" />
 							<p class="description">
-								<?php esc_html_e( 'How long to reuse a fetched response. Default 720 (12 minutes). Minimum 60.', 'my-plugin' ); ?>
+								<?php esc_html_e( 'How long to reuse a fetched response. Default 720 (12 minutes). Minimum 60.', 'juntavio-events' ); ?>
 							</p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="jv_locale"><?php esc_html_e( 'Default locale', 'my-plugin' ); ?></label>
+							<label for="jv_locale"><?php esc_html_e( 'Default locale', 'juntavio-events' ); ?></label>
 						</th>
 						<td>
 							<select name="<?php echo esc_attr( self::OPTION ); ?>[locale]" id="jv_locale">
@@ -398,13 +446,13 @@ class JV_Events_Settings {
 								<?php endforeach; ?>
 							</select>
 							<p class="description">
-								<?php esc_html_e( 'Language used to resolve event and category translations.', 'my-plugin' ); ?>
+								<?php esc_html_e( 'Language used to resolve event and category translations.', 'juntavio-events' ); ?>
 							</p>
 						</td>
 					</tr>
 					<tr>
 						<th scope="row">
-							<label for="jv_limit"><?php esc_html_e( 'Default number of events', 'my-plugin' ); ?></label>
+							<label for="jv_limit"><?php esc_html_e( 'Default number of events', 'juntavio-events' ); ?></label>
 						</th>
 						<td>
 							<input name="<?php echo esc_attr( self::OPTION ); ?>[limit]" id="jv_limit"
@@ -416,13 +464,13 @@ class JV_Events_Settings {
 			</form>
 
 			<hr />
-			<h2><?php esc_html_e( 'Maintenance', 'my-plugin' ); ?></h2>
+			<h2><?php esc_html_e( 'Maintenance', 'juntavio-events' ); ?></h2>
 			<p>
 				<a href="<?php echo esc_url( $test_url ); ?>" class="button">
-					<?php esc_html_e( 'Test connection', 'my-plugin' ); ?>
+					<?php esc_html_e( 'Test connection', 'juntavio-events' ); ?>
 				</a>
 				<a href="<?php echo esc_url( $flush_url ); ?>" class="button">
-					<?php esc_html_e( 'Flush cache', 'my-plugin' ); ?>
+					<?php esc_html_e( 'Flush cache', 'juntavio-events' ); ?>
 				</a>
 			</p>
 		</div>
@@ -451,7 +499,7 @@ class JV_Events_Settings {
 		if ( 'flushed' === $status ) {
 			printf(
 				'<div class="notice notice-success is-dismissible"><p>%s</p></div>',
-				esc_html__( 'Cache flushed.', 'my-plugin' )
+				esc_html__( 'Cache flushed.', 'juntavio-events' )
 			);
 		}
 	}
