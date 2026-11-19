@@ -93,6 +93,13 @@ juntavio-events/
      filters, category pills.
    - ✅ Template leftovers removed: text domain `juntavio-events`, main file
      `juntavio-events.php`, block source in `src/events/`.
+   - ✅ Theme adaptation: inherited fonts/colours, `--jv-*` tokens, container
+     aware grid, block colour/typography/spacing supports, "Cards" and
+     "Plain" styles, accent colour (block panel, shortcode `accent`), and
+     shortcode `variant` / `class` for page builders.
+   - ✅ Elementor integration: on Elementor sites, card titles use the kit's
+     Primary font and buttons/pills its Accent font; the accent colour follows
+     the kit. Shortcode `detailurl` lets a teaser link to the events page.
    - ⬜ i18n: `Domain Path` + `languages/`, a `.pot` file, and loading bundled
      translations for PHP and the block script.
    - ⬜ Per-block cache duration override (promised in the caching design).
@@ -121,6 +128,15 @@ generated from its admin (needs a public city + demo data), or use a real
 - `npm run env:start` / `env:stop` — wp-env local WordPress at
   `http://localhost:8888` (admin / password).
 - `composer lint:php` / `composer lint:php:fix` — PHPCS / PHPCBF.
+- `npm run demo:seed`: builds a demo city website on the dev site (landing
+  page + events page) with Elementor on the Hello Biz theme, using the city
+  name and live numbers from the API. Source: `demo/city-template.php` (not
+  shipped in the zip). Re-running it rebuilds both pages and resets the
+  Elementor kit. wp-env installs Elementor from `.wp-env.json`; Hello Biz has
+  to be installed in the dev site already, otherwise the current theme stays.
+- `.claude/skills/adapt-juntavio-style/`: agent skill for matching the
+  events element to a site's design (workflow, token reference, and a
+  browser script that measures a page and the element). Not in the zip.
 - `npm run plugin-zip`: builds `juntavio-events.zip` from the `files` list in
   `package.json` (run `npm run build` first).
 
