@@ -45,6 +45,7 @@ what applies when the token is unset.
 | `--jv-facts-divider` | Line under each facts row | 55% of the text colour |
 | `--jv-facts-label-width` | Label column width (rows stack below ~34em) | `14em` |
 | `--jv-map-height` | Max height of the embedded map | `24rem` |
+| `--jv-control-height` | Height of the filter bar's date select, "Free only" toggle and Filter button (the theme keeps the select's border and arrow) | `2.5em` |
 | `--jv-title-font` | Title font family (Elementor sites only) | Elementor Primary font |
 | `--jv-title-weight` | Title weight (Elementor sites only) | Elementor Primary weight, then `600` |
 | `--jv-button-font` | Button, chip and pill font (Elementor sites only) | Elementor Accent font |

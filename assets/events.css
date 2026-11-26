@@ -29,6 +29,8 @@
  *   --jv-image-ratio      card image aspect ratio, e.g. 4 / 3
  *   --jv-title-size       card title font size
  *   --jv-detail-width     max width of the single-event view
+ *   --jv-control-height   height of the filter bar's date select, "Free
+ *                         only" toggle and Filter button
  */
 
 /* -------------------------------------------------------------------------
@@ -223,6 +225,10 @@
 	border: 1px solid var(--_jv-border);
 	border-radius: var(--_jv-radius);
 	font-size: 0.9375em;
+
+	/* One height for the date select, "Free only" and the Filter button, so
+	   the bottom row lines up whatever size the theme gives its inputs. */
+	--_jv-control-height: var(--jv-control-height, 2.5em);
 }
 
 .jv-events .jv-events__filter-group {
@@ -308,11 +314,35 @@
 	font: inherit;
 }
 
+/* Only the height is pinned; the theme keeps its border, arrow and colours. */
+.jv-events .jv-events__filter select {
+	box-sizing: border-box;
+	height: var(--_jv-control-height);
+	min-height: 0;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: normal;
+}
+
+/* "Free only" sits in the row next to the select: same height and text size. */
+.jv-events .jv-events__chip--standalone {
+	box-sizing: border-box;
+	min-height: var(--_jv-control-height);
+	padding-inline: 1em;
+	font-size: 1em;
+}
+
 .jv-events .jv-events__filter-actions {
 	display: flex;
 	align-items: center;
 	gap: 0.9em;
+	min-height: var(--_jv-control-height);
 	margin-left: auto;
+}
+
+.jv-events .jv-events__filter-submit {
+	box-sizing: border-box;
+	min-height: var(--_jv-control-height);
 }
 
 .jv-events .jv-events__filter-reset {
