@@ -1,13 +1,13 @@
 {
 	"name": "juntavio-events",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "Display events from the Juntavio city API as a WordPress block and shortcode.",
 	"author": "Fabian Kleine",
 	"license": "GPL-2.0-or-later",
 	"private": true,
 	"repository": {
 		"type": "git",
-		"url": "git+https://github.com/Fabian-Kleine/juntavio-wordpress-plugin.git"
+		"url": "git+https://github.com/F-E-Software/juntavio-wordpress-plugin.git"
 	},
 	"files": [
 		"juntavio-events.php",

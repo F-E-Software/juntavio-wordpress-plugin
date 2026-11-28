@@ -15,7 +15,7 @@ view (`?jv_event=<id>`) with a map, calendar file, share links and
 schema.org data.
 
 A Drupal module with the same features lives in a separate repository,
-[juntavio-drupal-module](https://github.com/Fabian-Kleine/juntavio-drupal-module).
+[juntavio-drupal-module](https://github.com/F-E-Software/juntavio-drupal-module).
 When a feature, option, string or CSS rule changes here, the Drupal module
 usually needs the same change (and vice versa). `css/events.css` there is a
 port of `assets/events.css` here.
@@ -124,9 +124,10 @@ finishing a change; CI runs all three.
 ## Releasing
 
 Bump the version in `juntavio-events.php` (header and `JV_EVENTS_VERSION`),
-`readme.txt` (`Stable tag`), `package.json` and `src/events/block.json`, then
-push a `v*` tag. The workflow in `.github/workflows/release.yml` checks that
-all five match the tag and publishes `juntavio-events.zip` as a GitHub release.
+`readme.txt` (`Stable tag`), `package.json` and `src/events/block.json`, add
+the changes to the changelog in `readme.txt`, then push a `v*` tag. The
+workflow in `.github/workflows/release.yml` checks that all five match the
+tag and publishes `juntavio-events.zip` as a GitHub release.
 
 ## Writing style
 

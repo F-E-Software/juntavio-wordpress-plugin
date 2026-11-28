@@ -1,6 +1,6 @@
 # Juntavio Events for WordPress
 
-[![Build plugin](https://github.com/Fabian-Kleine/juntavio-wordpress-plugin/actions/workflows/release.yml/badge.svg)](https://github.com/Fabian-Kleine/juntavio-wordpress-plugin/actions/workflows/release.yml)
+[![Build plugin](https://github.com/F-E-Software/juntavio-wordpress-plugin/actions/workflows/release.yml/badge.svg)](https://github.com/F-E-Software/juntavio-wordpress-plugin/actions/workflows/release.yml)
 ![WordPress 6.8+](https://img.shields.io/badge/WordPress-6.8%2B-21759b)
 ![PHP 8.0+](https://img.shields.io/badge/PHP-8.0%2B-777bb4)
 ![License GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)
@@ -38,11 +38,12 @@ WordPress page, as a block or with the `[juntavio_events]` shortcode.
 ### 1. Get the plugin zip
 
 Download `juntavio-events.zip` from the
-[latest release](https://github.com/Fabian-Kleine/juntavio-wordpress-plugin/releases/latest).
+[latest release](https://github.com/F-E-Software/juntavio-wordpress-plugin/releases/latest).
 
-No release yet? Every build on `main` also produces the zip:
+Need changes that are not released yet? Every build on `main` also produces
+the zip:
 
-1. Open the [latest successful run](https://github.com/Fabian-Kleine/juntavio-wordpress-plugin/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess) of the "Build plugin" workflow.
+1. Open the [latest successful run](https://github.com/F-E-Software/juntavio-wordpress-plugin/actions/workflows/release.yml?query=branch%3Amain+is%3Asuccess) of the "Build plugin" workflow.
 2. Under **Artifacts**, download `juntavio-events`.
 3. Unzip that download once. Inside is `juntavio-events.zip`, the file to
    upload to WordPress. (GitHub always wraps artifacts in an extra zip.)
@@ -272,8 +273,9 @@ The [Build plugin](.github/workflows/release.yml) workflow lints, builds and
 zips the plugin on every push and pull request. To publish a release:
 
 1. Bump the version in `juntavio-events.php` (header and `JV_EVENTS_VERSION`),
-   `readme.txt` (`Stable tag`), `package.json` and `src/events/block.json`.
-2. Commit, then push a tag: `git tag v0.2.0 && git push origin v0.2.0`.
+   `readme.txt` (`Stable tag`), `package.json` and `src/events/block.json`,
+   and add the changes to the changelog in `readme.txt`.
+2. Commit, then push a tag: `git tag v1.1.0 && git push origin v1.1.0`.
 3. The workflow checks that all versions match the tag and creates a GitHub
    release with `juntavio-events.zip` attached.
 

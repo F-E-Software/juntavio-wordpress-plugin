@@ -2,7 +2,7 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Juntavio Events 0.1.0\n"
+"Project-Id-Version: Juntavio Events 1.0.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/juntavio-events\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -24,7 +24,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: juntavio-events.php
-msgid "https://github.com/Fabian-Kleine/juntavio-wordpress-plugin"
+msgid "https://github.com/F-E-Software/juntavio-wordpress-plugin"
 msgstr ""
 
 #. Description of the plugin

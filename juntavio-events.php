@@ -2,11 +2,11 @@
 /**
  * Plugin Name:       Juntavio Events
  * Description:       Display events from the Juntavio city API as a block and shortcode, with cached API requests.
- * Version:           0.1.0
+ * Version:           1.0.0
  * Requires at least: 6.8
  * Requires PHP:      8.0
  * Author:            Fabian Kleine
- * Plugin URI:        https://github.com/Fabian-Kleine/juntavio-wordpress-plugin
+ * Plugin URI:        https://github.com/F-E-Software/juntavio-wordpress-plugin
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
  * Text Domain:       juntavio-events
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Exit if accessed directly.
 }
 
-define( 'JV_EVENTS_VERSION', '0.1.0' );
+define( 'JV_EVENTS_VERSION', '1.0.0' );
 define( 'JV_EVENTS_FILE', __FILE__ );
 define( 'JV_EVENTS_DIR', plugin_dir_path( __FILE__ ) );
 define( 'JV_EVENTS_URL', plugin_dir_url( __FILE__ ) );
