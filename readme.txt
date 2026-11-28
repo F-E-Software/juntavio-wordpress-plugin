@@ -1,9 +1,9 @@
 === Juntavio Events ===
 Tags:              events, calendar, block, shortcode, juntavio
 Requires at least: 6.8
-Tested up to:      6.8
+Tested up to:      7.1
 Requires PHP:      8.0
-Stable tag:        0.1.0
+Stable tag:        1.0.0
 License:           GPL-2.0-or-later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -101,13 +101,13 @@ Click "Flush cache" under Settings > Juntavio Events. Saving the settings also c
 
 == Changelog ==
 
-= Unreleased =
+= 1.0.0 =
 * New event detail page: breadcrumb, title, lead, facts table, location, organizer, calendar file and share links. Page or card style, configurable sections, theme template overrides and filters.
 * Map settings: links only (default), OpenStreetMap or a custom embed, loaded only after the visitor clicks "Show map".
 * Detail pages get the event title in the browser tab, their own canonical URL and schema.org Event data.
 * Per-block cache duration (block "Caching" panel, shortcode `cache`).
 * "Specific date" option in the block editor.
-* Translation template and support for bundled translations.
+* Translation template and support for bundled translations, with a German translation included.
 * Deleting the plugin now removes its settings and cached data.
 
 = 0.1.0 =
